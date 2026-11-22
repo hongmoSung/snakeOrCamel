@@ -52,13 +52,13 @@
 
 ## Supported IDEs
 
-Requires **IntelliJ IDEA 2026.2.4 or later** (build `262.11879.100+`) with a Java 25 runtime. Compatibility verification targets **2026.2.4**; other IntelliJ-based IDEs and later versions require separate verification.
+Requires **IntelliJ IDEA 2026.2.4 or later** (build `262.11879.100+`) with a Java 25 runtime. Binary compatibility verification targets IDEA **2026.2.4**, **2026.2.5**, and **2026.3**.
 
 ## Development
 
 Install **JDK 25** and set `JAVA_HOME` to it. Gradle, compilation, and all tests use Java 25.
 
-The build uses the project wrapper (Gradle **9.8.2**) and IntelliJ Platform Gradle Plugin **2.19.0**. Compilation and the default sandbox use IntelliJ IDEA **2026.2.4**.
+The build uses the project wrapper (Gradle **9.9.2**) and IntelliJ Platform Gradle Plugin **2.20.1**. Compilation and the default sandbox use IntelliJ IDEA **2026.2.4**.
 
 ```bash
 ./gradlew --version
@@ -66,7 +66,7 @@ The build uses the project wrapper (Gradle **9.8.2**) and IntelliJ Platform Grad
 ./gradlew runIde
 ```
 
-`build` runs unit and platform fixture tests through `test`. Reports are in `build/reports/tests/`. Plugin Verifier checks 2026.2.4 using its bundled JBR; reports are in `build/reports/pluginVerifier/`. The distribution ZIP is in `build/distributions/`.
+`build` runs unit and platform fixture tests through `test`. Reports are in `build/reports/tests/`. Plugin Verifier reports are in `build/reports/pluginVerifier/`. The distribution ZIP is in `build/distributions/`.
 
 See the [development and verification guide](./docs/development.md) for setup, bytecode inspection, and the sandbox smoke test checklist.
 

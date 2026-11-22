@@ -4,11 +4,11 @@ import org.jetbrains.intellij.platform.gradle.tasks.VerifyPluginTask
 
 plugins {
     id("java")
-    id("org.jetbrains.intellij.platform") version "2.19.0"
+    id("org.jetbrains.intellij.platform") version "2.20.1"
 }
 
 group = "io.snakeOrCamel"
-version = "1.2.5"
+version = "1.2.6"
 
 java {
     toolchain {
@@ -39,15 +39,6 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
-val platformDependency = configurations.named("intellijPlatformDependency")
-listOf("compileClasspath", "testCompileClasspath").forEach { classpathName ->
-    configurations.named(classpathName) {
-        incoming.beforeResolve {
-            platformDependency.get().resolve()
-        }
-    }
-}
-
 intellijPlatform {
     pluginVerification {
         failureLevel.set(listOf(
@@ -60,7 +51,8 @@ intellijPlatform {
         ))
         ides {
             current()
-            create(IntelliJPlatformType.IntellijIdea, "263.7307.112")
+            create(IntelliJPlatformType.IntellijIdea, "2026.2.5")
+            create(IntelliJPlatformType.IntellijIdea, "2026.3")
         }
     }
 }
@@ -84,6 +76,11 @@ tasks {
     patchPluginXml {
         sinceBuild.set("262.11879.100")
         changeNotes.set("""
+            <h2>1.2.6</h2>
+            <ul>
+                <li>Updated the Gradle build tooling.</li>
+                <li>Expanded binary compatibility checks to IntelliJ IDEA 2026.2.5 and 2026.3.</li>
+            </ul>
             <h2>1.2.5</h2>
             <ul>
                 <li>Share Agent Terminal launch commands and the default agent profile across projects in the same IDE.</li>

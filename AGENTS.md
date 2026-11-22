@@ -4,7 +4,7 @@ This file provides project context and working instructions for AI coding agents
 
 ## Project Overview
 
-snakeOrCamel is a JetBrains IntelliJ Platform plugin that provides text conversion utilities. It requires the platform and JSON modules declared in `plugin.xml`. Configured binary compatibility verification targets IntelliJ IDEA 2026.2.4 and 2026.3 RC (263.7307.112); compatibility with other IntelliJ-based IDEs must be verified separately.
+snakeOrCamel is a JetBrains IntelliJ Platform plugin that provides text conversion utilities. It requires the platform and JSON modules declared in `plugin.xml`. Configured binary compatibility verification targets IntelliJ IDEA 2026.2.4, 2026.2.5, and 2026.3. Verify compatibility with other IntelliJ-based IDEs separately.
 
 **Features:**
 - Convert text between snake_case/kebab-case and camelCase
@@ -24,7 +24,7 @@ Use JDK 25 as `JAVA_HOME`. Source, standard APIs, bytecode, and tests all target
 # Run plugin in IDE sandbox for testing
 ./gradlew runIde
 
-# Clean build, test on Java 25, and verify IDEA 2026.2.4 and 2026.3 RC
+# Clean build, test on Java 25, and verify IDEA 2026.2.4, 2026.2.5, and 2026.3
 ./gradlew clean build verifyPlugin
 
 # Run utility and IntelliJ platform fixture tests
@@ -58,9 +58,9 @@ Plugin configuration: `src/main/resources/META-INF/plugin.xml`
 ## Tech Stack
 
 - Build, compilation, and tests: JDK 25 (class major version 69)
-- Gradle 9.8.2 with IntelliJ Platform Gradle Plugin 2.19.0
-- Compile, sandbox, and fixture-test IDE: IntelliJ IDEA 2026.2.4 (sinceBuild 262.11879.100, no untilBuild); additional binary verification: IDEA 2026.3 RC (263.7307.112)
-- `test` includes utility and IntelliJ platform fixture tests; Plugin Verifier uses the IDE's bundled JBR
+- Gradle 9.9.2 with IntelliJ Platform Gradle Plugin 2.20.1
+- Compile, sandbox, and fixture-test IDE is IntelliJ IDEA 2026.2.4 (`sinceBuild` 262.11879.100, no `untilBuild`). Additional binary verification covers IDEA 2026.2.5 and 2026.3.
+- `test` includes utility and IntelliJ platform fixture tests.
 - Gson for JSON processing
 
 Automated tests cover `ConvertUtil` and the registered case conversion action using IntelliJ editor fixtures, including multiple selections and grouped Undo/Redo. Changes to editor actions or the JSON tool window also need the sandbox smoke tests described in `docs/development.md`; automated test success alone does not verify those UI behaviors.
