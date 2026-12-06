@@ -20,13 +20,13 @@ public final class AgentKeymap implements Disposable {
                 if (!changing) {
                     validateOwnership(keymap);
                     // A manual conflicting assignment takes precedence over our automatic binding.
-                    if (!conflicts(keymap).isEmpty()) {
+                    if (!conflicts(keymap).isEmpty() && keymap.canModify()) {
                         changing = true;
                         try {
                             for (var change : state().keymapChanges) {
                                 if (change.name.equals(keymap.getName()) && !change.addedShortcut.isEmpty()) {
-                                    keymap.removeShortcut(AgentSettings.INSERT_ACTION,
-                                            new KeyboardShortcut(KeyStroke.getKeyStroke(change.addedShortcut), null));
+                                    KeyboardShortcut added = parseShortcut(change.addedShortcut, "");
+                                    if (added != null) keymap.removeShortcut(AgentSettings.INSERT_ACTION, added);
                                     change.addedShortcut = "";
                                 }
                             }
@@ -49,6 +49,14 @@ public final class AgentKeymap implements Disposable {
     }
     private static boolean contains(Keymap keymap, String id, Shortcut shortcut) {
         return Arrays.asList(keymap.getShortcuts(id)).contains(shortcut);
+    }
+    private static KeyboardShortcut parseShortcut(String first, String second) {
+        if (first == null || first.isBlank()) return null;
+        KeyStroke firstStroke = KeyStroke.getKeyStroke(first);
+        if (firstStroke == null) return null;
+        if (second == null || second.isBlank()) return new KeyboardShortcut(firstStroke, null);
+        KeyStroke secondStroke = KeyStroke.getKeyStroke(second);
+        return secondStroke == null ? null : new KeyboardShortcut(firstStroke, secondStroke);
     }
     private AgentSettings.State state() { return AgentSettings.getInstance().getState(); }
 
@@ -121,18 +129,23 @@ public final class AgentKeymap implements Disposable {
     private void validateOwnership(Keymap keymap) {
         for (var change : state().keymapChanges) {
             if (!change.name.equals(keymap.getName())) continue;
-            if (!change.addedShortcut.isEmpty() && !contains(keymap, AgentSettings.INSERT_ACTION,
-                    new KeyboardShortcut(KeyStroke.getKeyStroke(change.addedShortcut), null))) change.addedShortcut = "";
+            if (!change.addedShortcut.isEmpty()) {
+                KeyboardShortcut added = parseShortcut(change.addedShortcut, "");
+                if (added == null || !contains(keymap, AgentSettings.INSERT_ACTION, added)) change.addedShortcut = "";
+            }
             // If an action was edited while we were active (or while the IDE was closed), leave it alone.
-            change.removed.removeIf(binding -> !binding.expected.equals(snapshot(keymap, binding.actionId)));
+            change.removed.removeIf(binding -> parseShortcut(binding.first, binding.second) == null
+                    || !binding.expected.equals(snapshot(keymap, binding.actionId)));
         }
     }
     private void restore(Keymap keymap, AgentSettings.KeymapChange change) {
-        if (!change.addedShortcut.isEmpty()) keymap.removeShortcut(AgentSettings.INSERT_ACTION,
-                new KeyboardShortcut(KeyStroke.getKeyStroke(change.addedShortcut), null));
-        for (var binding : change.removed) keymap.addShortcut(binding.actionId,
-                new KeyboardShortcut(KeyStroke.getKeyStroke(binding.first),
-                        binding.second.isEmpty() ? null : KeyStroke.getKeyStroke(binding.second)));
+        if (!keymap.canModify()) return;
+        KeyboardShortcut added = parseShortcut(change.addedShortcut, "");
+        if (added != null) keymap.removeShortcut(AgentSettings.INSERT_ACTION, added);
+        for (var binding : change.removed) {
+            KeyboardShortcut restored = parseShortcut(binding.first, binding.second);
+            if (restored != null) keymap.addShortcut(binding.actionId, restored);
+        }
     }
     public String status() {
         Keymap keymap = KeymapManager.getInstance().getActiveKeymap();

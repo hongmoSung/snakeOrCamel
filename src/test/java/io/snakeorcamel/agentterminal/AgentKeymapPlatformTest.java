@@ -125,4 +125,27 @@ public class AgentKeymapPlatformTest extends BasePlatformTestCase {
         assertTrue(has(keymap, CONFLICT, AgentKeymap.shortcut()));
         assertFalse(has(keymap, AgentSettings.INSERT_ACTION, AgentKeymap.shortcut()));
     }
+    public void testCorruptPersistedKeyStrokesDoNotBreakReconcileOrDisable() {
+        Keymap keymap = manager().getActiveKeymap();
+        var state = AgentSettings.getInstance().getState();
+        state.enabled = true;
+        state.activeKeymap = keymap.getName();
+        var change = new AgentSettings.KeymapChange();
+        change.name = keymap.getName();
+        change.addedShortcut = "not a valid keystroke";
+        var broken = new AgentSettings.RemovedBinding();
+        broken.actionId = CONFLICT;
+        broken.first = "also invalid";
+        broken.expected = List.of();
+        change.removed.add(broken);
+        state.keymapChanges.add(change);
+
+        service().reconcile();
+        assertEquals("", change.addedShortcut);
+        assertTrue(change.removed.isEmpty());
+
+        service().applyEnabled(false);
+        assertFalse(AgentSettings.getInstance().isEnabled());
+        assertTrue(state.keymapChanges.isEmpty());
+    }
 }

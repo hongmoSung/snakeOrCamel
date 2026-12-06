@@ -93,15 +93,13 @@ public final class AgentConfigurable implements SearchableConfigurable {
         JComboBox<AgentProfile.Kind> kind = new JComboBox<>(AgentProfile.Kind.values()); kind.setSelectedItem(profile.kind);
         JTextField command = new JTextField(profile.command, 32);
         JTextField directory = new JTextField(profile.directory, 32);
-        JTextField pattern = new JTextField(profile.readyPattern, 32);
         JPanel form = new JPanel(new GridLayout(0, 2, 8, 8));
         form.add(new JLabel("Name")); form.add(name); form.add(new JLabel("Kind")); form.add(kind);
         form.add(new JLabel("Shell command (executed verbatim)")); form.add(command);
         form.add(new JLabel("Working directory (blank = project root)")); form.add(directory);
-        form.add(new JLabel("Custom ready text on cursor line (optional)")); form.add(pattern);
         while (JOptionPane.showConfirmDialog(panel, form, "Agent Profile", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) == JOptionPane.OK_OPTION) {
             profile.name = name.getText().trim(); profile.kind = (AgentProfile.Kind) kind.getSelectedItem();
-            profile.command = command.getText(); profile.directory = directory.getText().trim(); profile.readyPattern = pattern.getText();
+            profile.command = command.getText(); profile.directory = directory.getText().trim();
             try { profile.validate(); return profile; }
             catch (IllegalArgumentException ex) { Messages.showErrorDialog(panel, ex.getMessage(), "Agent Profile"); }
         }

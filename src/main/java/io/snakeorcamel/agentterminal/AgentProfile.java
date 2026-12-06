@@ -24,13 +24,20 @@ public final class AgentProfile {
         return p;
     }
     public void validate() {
-        if (name.isBlank() || command.isBlank()) throw new IllegalArgumentException("A profile needs a name and a command.");
-        if (hasControl(command) || hasControl(directory) || hasControl(readyPattern)) {
-            throw new IllegalArgumentException("Commands, directories and readiness text must fit on one line without control characters.");
+        if (name == null || name.isBlank() || command == null || command.isBlank()) {
+            throw new IllegalArgumentException("A profile needs a name and a command.");
         }
-        if (readyPattern.length() > 200) throw new IllegalArgumentException("Readiness text must be at most 200 characters.");
+        if (kind == null) {
+            throw new IllegalArgumentException("A profile needs a kind.");
+        }
+        if (hasControl(name) || hasControl(command) || hasControl(directory) || hasControl(readyPattern)) {
+            throw new IllegalArgumentException("Names, commands and directories must fit on one line without control characters.");
+        }
+        if (readyPattern != null && readyPattern.length() > 200) {
+            throw new IllegalArgumentException("Readiness text must be at most 200 characters.");
+        }
     }
-    public static boolean hasControl(String value) { return value.codePoints().anyMatch(Character::isISOControl); }
+    public static boolean hasControl(String value) { return value != null && value.codePoints().anyMatch(Character::isISOControl); }
     @Override public String toString() { return name; }
     @Override public boolean equals(Object o) {
         return o instanceof AgentProfile p && Objects.equals(id,p.id) && Objects.equals(name,p.name)

@@ -29,6 +29,26 @@ public class AgentPlatformTest extends BasePlatformTestCase {
         assertEquals(2, new AgentProfiles().profiles().size());
         assertNull(new AgentProfiles().defaultProfile());
     }
+    public void testProfileValidationHandlesNullFieldsWithoutNpe() {
+        var profile = new AgentProfile();
+        profile.name = null;
+        profile.command = "claude";
+        assertThrows(IllegalArgumentException.class, profile::validate);
+
+        profile.name = "Claude";
+        profile.command = null;
+        assertThrows(IllegalArgumentException.class, profile::validate);
+
+        profile.command = "claude";
+        profile.kind = null;
+        assertThrows(IllegalArgumentException.class, profile::validate);
+
+        profile.kind = AgentProfile.Kind.Claude;
+        profile.directory = null;
+        profile.readyPattern = null;
+        profile.validate();
+        assertFalse(AgentProfile.hasControl(null));
+    }
     public void testLegacyDefaultAndCommandBecomeSharedOnce() {
         var legacy = new LegacyAgentProfiles();
         ServiceContainerUtil.replaceService(getProject(), LegacyAgentProfiles.class, legacy, getTestRootDisposable());
