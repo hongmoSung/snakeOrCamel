@@ -1,19 +1,24 @@
 package io.snakeorcamel.caseconvert;
 
 import com.intellij.openapi.actionSystem.ActionUpdateThread;
-import com.intellij.openapi.actionSystem.AnAction;
 import com.intellij.openapi.actionSystem.AnActionEvent;
 import com.intellij.openapi.actionSystem.CommonDataKeys;
 import com.intellij.openapi.command.WriteCommandAction;
 import com.intellij.openapi.editor.Caret;
 import com.intellij.openapi.editor.Document;
 import com.intellij.openapi.editor.Editor;
+import com.intellij.openapi.project.DumbAwareAction;
 import com.intellij.openapi.project.Project;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.ArrayList;
 import java.util.List;
 
-public class CaseConvertAction extends AnAction {
+public class CaseConvertAction extends DumbAwareAction {
+
+    private static final String COMMAND_NAME = "Snake or Camel";
+
+    private record Replacement(Caret caret, String converted) {}
 
     @Override
     public @NotNull ActionUpdateThread getActionUpdateThread() {
@@ -40,24 +45,42 @@ public class CaseConvertAction extends AnAction {
         if (!document.isWritable()) {
             return;
         }
-        Project project = e.getData(CommonDataKeys.PROJECT);
-        List<Caret> carets = editor.getCaretModel().getAllCarets();
-
-        WriteCommandAction.runWriteCommandAction(project, () -> {
-            for (Caret caret : carets) {
-                String selected = caret.getSelectedText();
-                if (selected == null || selected.isBlank()) {
-                    continue;
-                }
-                int start = caret.getSelectionStart();
-                int end = caret.getSelectionEnd();
-                if (document.getRangeGuard(start, end) != null) {
-                    continue;
-                }
-                String converted = convert(selected);
-                document.replaceString(start, end, converted);
+        List<Replacement> replacements = new ArrayList<>();
+        for (Caret caret : editor.getCaretModel().getAllCarets()) {
+            String selected = caret.getSelectedText();
+            if (selected == null || selected.isBlank()) {
+                continue;
             }
-        });
+            int start = caret.getSelectionStart();
+            int end = caret.getSelectionEnd();
+            if (document.getRangeGuard(start, end) != null) {
+                continue;
+            }
+            String converted = convert(selected);
+            if (converted.isEmpty() || converted.equals(selected)) {
+                continue;
+            }
+            replacements.add(new Replacement(caret, converted));
+        }
+        if (replacements.isEmpty()) {
+            return;
+        }
+        Project project = e.getData(CommonDataKeys.PROJECT);
+        WriteCommandAction.writeCommandAction(project)
+                .withName(COMMAND_NAME)
+                .run(() -> {
+                    for (Replacement replacement : replacements) {
+                        Caret caret = replacement.caret();
+                        if (!caret.isValid() || !caret.hasSelection()) {
+                            continue;
+                        }
+                        int start = caret.getSelectionStart();
+                        int end = caret.getSelectionEnd();
+                        if (document.getRangeGuard(start, end) == null) {
+                            document.replaceString(start, end, replacement.converted());
+                        }
+                    }
+                });
     }
 
     private static boolean hasEditableSelection(Editor editor) {

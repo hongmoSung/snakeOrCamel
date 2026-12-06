@@ -9,12 +9,15 @@ import com.intellij.openapi.actionSystem.KeyboardShortcut;
 import com.intellij.openapi.actionSystem.Presentation;
 import com.intellij.openapi.actionSystem.Shortcut;
 import com.intellij.openapi.actionSystem.impl.SimpleDataContext;
+import com.intellij.openapi.command.CommandEvent;
+import com.intellij.openapi.command.CommandListener;
 import com.intellij.openapi.editor.Document;
 import com.intellij.openapi.editor.Editor;
 import com.intellij.openapi.editor.EditorFactory;
 import com.intellij.openapi.fileTypes.PlainTextFileType;
 import com.intellij.openapi.keymap.Keymap;
 import com.intellij.openapi.keymap.KeymapManager;
+import com.intellij.openapi.project.DumbAware;
 import com.intellij.testFramework.TestActionEvent;
 import com.intellij.testFramework.fixtures.BasePlatformTestCase;
 
@@ -207,6 +210,56 @@ public class CaseConvertActionTest extends BasePlatformTestCase {
         } finally {
             document.removeGuardedBlock(guard);
         }
+    }
+
+    public void testActionIsDumbAware() {
+        assertInstanceOf(action(), DumbAware.class);
+    }
+
+    public void testPreservesSeparatorOnlySelectionWithoutModifyingDocument() {
+        configure("<selection><caret>___</selection> + <selection><caret>--</selection>");
+        long stamp = myFixture.getEditor().getDocument().getModificationStamp();
+
+        convert();
+
+        assertText("___ + --");
+        assertEquals(stamp, myFixture.getEditor().getDocument().getModificationStamp());
+    }
+
+    public void testSkipsWriteCommandWhenSelectionIsBlankOrUnchanged() {
+        configure("<selection><caret>   </selection> + <selection><caret>single</selection>");
+        long stamp = myFixture.getEditor().getDocument().getModificationStamp();
+        var commands = new java.util.ArrayList<String>();
+        getProject().getMessageBus().connect(getTestRootDisposable())
+                .subscribe(CommandListener.TOPIC, new CommandListener() {
+                    @Override
+                    public void commandStarted(@org.jetbrains.annotations.NotNull CommandEvent event) {
+                        commands.add(event.getCommandName());
+                    }
+                });
+
+        convert();
+
+        assertText("    + single");
+        assertEquals(stamp, myFixture.getEditor().getDocument().getModificationStamp());
+        assertEmpty(commands);
+    }
+
+    public void testRecordsNamedUndoCommand() {
+        configure("<selection><caret>my_var</selection>");
+        var commands = new java.util.ArrayList<String>();
+        getProject().getMessageBus().connect(getTestRootDisposable())
+                .subscribe(CommandListener.TOPIC, new CommandListener() {
+                    @Override
+                    public void commandStarted(@org.jetbrains.annotations.NotNull CommandEvent event) {
+                        commands.add(event.getCommandName());
+                    }
+                });
+
+        convert();
+
+        assertText("myVar");
+        assertEquals(List.of("Snake or Camel"), commands);
     }
 
     private static void assertShortcuts(Keymap keymap, Shortcut expected) {
