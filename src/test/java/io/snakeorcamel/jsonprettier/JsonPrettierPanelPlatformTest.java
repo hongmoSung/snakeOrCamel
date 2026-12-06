@@ -63,7 +63,9 @@ public class JsonPrettierPanelPlatformTest extends BasePlatformTestCase {
         click("Format");
         ApplicationManager.getApplication().invokeAndWait(() -> {
             assertEquals(input, editor.getDocument().getText());
-            assertTrue(labels().stream().anyMatch(s -> s.startsWith("Invalid JSON:")));
+            String error = labels().stream().filter(s -> s.startsWith("Invalid JSON:")).findFirst().orElse(null);
+            assertNotNull(error);
+            assertFalse("Error prefix should not be duplicated: " + error, error.startsWith("Invalid JSON: Invalid JSON:"));
         });
     }
 
@@ -133,18 +135,34 @@ public class JsonPrettierPanelPlatformTest extends BasePlatformTestCase {
         String input = "{\"values\":[1,2]}";
         setText(input);
         var document = editor.getDocument();
-        SwingUtilities.invokeAndWait(() -> {
-            assertUnlockedEvent();
-            button("Format").doClick(0);
-            button("Collapse All").doClick(0);
-            button("Expand All").doClick(0);
-            // Dispose before any of the queued callbacks can run.
-            WriteIntentReadAction.run(() -> Disposer.dispose(panel));
-        });
+        Transferable[] previous = new Transferable[1];
         ApplicationManager.getApplication().invokeAndWait(() -> {
-            assertTrue(editor.isDisposed());
-            assertEquals(input, document.getText());
+            previous[0] = CopyPasteManager.getInstance().getContents();
+            CopyPasteManager.getInstance().setContents(new StringSelection("sentinel"));
         });
+        try {
+            SwingUtilities.invokeAndWait(() -> {
+                assertUnlockedEvent();
+                button("Format").doClick(0);
+                button("Collapse All").doClick(0);
+                button("Expand All").doClick(0);
+                button("Copy").doClick(0);
+                // Dispose before any of the queued callbacks can run.
+                WriteIntentReadAction.run(() -> Disposer.dispose(panel));
+            });
+            ApplicationManager.getApplication().invokeAndWait(() -> {
+                assertTrue(editor.isDisposed());
+                assertEquals(input, document.getText());
+                assertEquals("sentinel", CopyPasteManager.getInstance().getContents(DataFlavor.stringFlavor));
+            });
+        } finally {
+            ApplicationManager.getApplication().invokeAndWait(() -> CopyPasteManager.getInstance()
+                    .setContents(previous[0] == null ? new StringSelection("") : previous[0]));
+        }
+    }
+
+    public void testToolWindowFactoryIsDumbAware() {
+        assertInstanceOf(new JsonPrettierToolWindowFactory(), com.intellij.openapi.project.DumbAware.class);
     }
 
     public void testRepeatedFormatDoesNotDuplicateFolds() throws Exception {

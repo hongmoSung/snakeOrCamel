@@ -21,7 +21,7 @@ public final class JsonUtil {
         try {
             JsonElement jsonElement = JsonParser.parseString(json);
             return GSON.toJson(jsonElement);
-        } catch (JsonSyntaxException e) {
+        } catch (JsonParseException e) {
             throw new IllegalArgumentException("Invalid JSON: " + e.getMessage(), e);
         }
     }
@@ -38,7 +38,7 @@ public final class JsonUtil {
                 return array.size();
             }
             return -1;
-        } catch (JsonSyntaxException e) {
+        } catch (JsonParseException e) {
             return -1;
         }
     }

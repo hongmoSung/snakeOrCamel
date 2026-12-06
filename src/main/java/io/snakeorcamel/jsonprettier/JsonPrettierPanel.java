@@ -86,7 +86,7 @@ public class JsonPrettierPanel extends JPanel implements Disposable {
         format.addActionListener(e -> scheduleEditorAction(this::formatJson));
         expandAll.addActionListener(e -> setAllFoldsExpanded(true));
         collapseAll.addActionListener(e -> setAllFoldsExpanded(false));
-        copy.addActionListener(e -> copyToClipboard());
+        copy.addActionListener(e -> scheduleEditorAction(this::copyToClipboard));
 
         bar.add(format);
         bar.add(expandAll);
@@ -116,7 +116,13 @@ public class JsonPrettierPanel extends JPanel implements Disposable {
                 clearStatus();
             }
         } catch (IllegalArgumentException e) {
-            showStatus("Invalid JSON: " + e.getMessage(), true);
+            String message = e.getMessage();
+            if (message == null || message.isBlank()) {
+                message = "Invalid JSON";
+            } else if (!message.startsWith("Invalid JSON")) {
+                message = "Invalid JSON: " + message;
+            }
+            showStatus(message, true);
         }
     }
 
