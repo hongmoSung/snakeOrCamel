@@ -1,26 +1,20 @@
-# SnakeOrCamel - Case Converter
+# SnakeOrCamel
 
 [![JetBrains Marketplace](https://img.shields.io/jetbrains/plugin/v/23755-snakeorcamel.svg)](https://plugins.jetbrains.com/plugin/23755-snakeorcamel)
 [![Downloads](https://img.shields.io/jetbrains/plugin/d/23755-snakeorcamel.svg)](https://plugins.jetbrains.com/plugin/23755-snakeorcamel)
 
-## Ultimate Text Case Conversion Tool for Developers
-
-**SnakeOrCamel** is a powerful IntelliJ-based IDE plugin that instantly converts between different text case formats, making it effortless to work with various naming conventions across different languages and frameworks.
+**SnakeOrCamel** is an IntelliJ Platform plugin for converting between naming conventions, formatting JSON in a dedicated tool window, and inserting file or line references into an AI agent terminal.
 
 ## Features
 
-- **Bidirectional Conversion**:
-  - Convert from **snake_case** to **camelCase**
-  - Convert from **camelCase** to **snake_case**
+- **Case Conversion**:
+  - Convert between **snake_case** / **kebab-case** and **camelCase**
+  - Multi-selection support with grouped Undo/Redo and Dumb Mode support
+  - Accessible from the editor context menu (**Snake or Camel**), **Code → Format** menu, or keyboard shortcut (`⌃ + ⌘ + C` on macOS / `Ctrl + Alt + C` on Windows and Linux)
 
-- **Multiple Access Points**:
-  - Context menu - Right-click and select "Snake or Camel"
-  - Code Format menu - Find in the Code menu under Format options
-  - Keyboard shortcut - Use `⌃ + ⌘ + C` (macOS) for instant conversion
-
-- **Multi-selection Support**:
-  - Convert multiple selections simultaneously
-  - Perfect for batch operations
+- **JSON Prettier**:
+  - Dedicated **JSON Prettier** tool window anchored to the right sidebar (works in Dumb Mode)
+  - Format and validate JSON, display top-level array item counts, expand/collapse folds, and copy formatted output with one click
 
 - **Agent Terminal (opt-in)**:
   - Share Claude, Codex, or Custom launch profiles and the default agent across projects in the same IDE.
@@ -32,9 +26,9 @@
 
 1. **Select** the text you want to convert
 2. **Convert** using one of these methods:
-   - Right-click and select "Snake or Camel" from the context menu
-   - Press `⌃ + ⌘ + C` (Control + Command + C) on macOS
-   - Select "Snake or Camel" from the Code Format menu
+   - Right-click and select **Snake or Camel** from the context menu
+   - Press `⌃ + ⌘ + C` (macOS) or `Ctrl + Alt + C` (Windows/Linux)
+   - Select **Snake or Camel** from the Code Format menu
 
 ![SnakeOrCamel in action](./docs/snakeOrCamel.gif)
 
@@ -42,7 +36,8 @@
 
 - **Cross-language Development**: Convert between Java/JavaScript camelCase and Python snake_case
 - **Database Integration**: Transform SQL column names (snake_case) to programming variables (camelCase)
-- **API Development**: Match various API naming conventions
+- **API Development**: Format minified JSON and match naming conventions
+- **AI-assisted Coding**: Select a method and insert `@path/to/File.java#L12-L18` into your agent terminal prompt
 
 ## Installation
 

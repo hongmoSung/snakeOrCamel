@@ -4,11 +4,12 @@ This file provides project context and working instructions for AI coding agents
 
 ## Project Overview
 
-snakeOrCamel is a JetBrains IntelliJ Platform plugin that provides text conversion utilities. It requires the platform and JSON modules declared in `plugin.xml`. Configured binary compatibility verification targets IntelliJ IDEA 2026.2.4, 2026.2.5, and 2026.3. Verify compatibility with other IntelliJ-based IDEs separately.
+snakeOrCamel is a JetBrains IntelliJ Platform plugin that provides case conversion, JSON formatting, and opt-in AI Agent Terminal integration. It requires the platform and JSON modules declared in `plugin.xml`, with an optional dependency on `org.jetbrains.plugins.terminal` isolated in `snakeorcamel-terminal.xml`. Configured binary compatibility verification targets IntelliJ IDEA 2026.2.4, 2026.2.5, and 2026.3. Verify compatibility with other IntelliJ-based IDEs separately.
 
 **Features:**
 - Convert text between snake_case/kebab-case and camelCase
 - JSON Prettier tool window for formatting JSON
+- Opt-in AI Agent Terminal integration for running agents and inserting file/line references
 
 ## Build Commands
 
@@ -39,29 +40,38 @@ Use JDK 25 as `JAVA_HOME`. Source, standard APIs, bytecode, and tests all target
 
 ## Architecture
 
-Java classes in `src/main/java/io/snakeorcamel/`, grouped into `caseconvert` and `jsonprettier` packages:
+Java classes in `src/main/java/io/snakeorcamel/`, grouped into `caseconvert`, `jsonprettier`, and `agentterminal` packages:
 
-**Case Conversion (Editor Action):**
+**Case Conversion (`caseconvert`):**
 - **ConvertUtil.java** - Static utility methods: `toCamelCase(String)` (handles both snake_case and kebab-case) and `toSnakeCase(String)`
-- **CaseConvertAction.java** - IntelliJ `AnAction` that handles multi-caret text selection, auto-detects case format (underscore or hyphen → convert to camelCase, otherwise → convert to snake_case), and performs undoable replacement via `WriteCommandAction`
+- **CaseConvertAction.java** - IntelliJ `DumbAwareAction` (`ActionUpdateThread.BGT`) that guards read-only documents, viewer editors, and guarded blocks, handles multi-caret text selection, auto-detects case format (underscore or hyphen → camelCase, otherwise → snake_case), and performs named (`"Snake or Camel"`) undoable replacement via `WriteCommandAction`
 
-**JSON Prettier (Tool Window):**
-- **JsonUtil.java** - JSON formatting using Gson: `prettify(String)` and `getArrayCount(String)`
-- **JsonPrettierToolWindowFactory.java** - `ToolWindowFactory` that creates the JSON Prettier panel
-- **JsonPrettierPanel.java** - IntelliJ JSON editor with format, expand/collapse, copy buttons, and array item counts
+**JSON Prettier (`jsonprettier`):**
+- **JsonUtil.java** - Single-pass JSON formatting using Gson: `format(String)` (`FormatResult`), `prettify(String)`, and `getArrayCount(String)`
+- **JsonPrettierToolWindowFactory.java** - `ToolWindowFactory, DumbAware` creating the JSON Prettier panel with `Content`-scoped disposal
+- **JsonPrettierPanel.java** - IntelliJ JSON editor with format (`"Format JSON"` Undo command), expand/collapse, copy buttons scheduled via `Application.invokeLater`, tooltips, and array item counts
 
-Plugin configuration: `src/main/resources/META-INF/plugin.xml`
-- Case conversion: Action ID `Name.Convert`, keyboard shortcut `Ctrl+Meta+C` (`⌃⌘C` on macOS)
-- JSON Prettier: Tool window ID "JSON Prettier", anchored to right sidebar
-- Dependencies: `com.intellij.modules.platform`, `com.intellij.modules.json`
+**Agent Terminal (`agentterminal`):**
+- **AgentSettings.java** / **AgentProfiles.java** / **LegacyAgentProfiles.java** - Application-scoped settings and shared launch profiles (`RoamingType.DISABLED`), with one-time workspace migration from legacy project profiles
+- **AgentKeymap.java** / **AgentStartup.java** - Reversible shortcut assignment (`⌥⌘K` / `Ctrl+Alt+K`) with conflict backup journal and `ProjectActivity` startup reconciliation
+- **AgentConfigurable.java** / **AgentProfileDialog.java** - Application-scoped settings UI (`SnakeOrCamel.AgentTerminal`), inline-validated `ProfileEditorDialog` (`DialogWrapper`), and profile chooser dialog
+- **AgentRunAction.java** / **AgentInsertReferenceAction.java** / **AgentNotifications.java** - `DumbAwareAction` entry points and balloon notifications
+- **AgentSessions.java** / **EditorReference.java** / **FileReferences.java** - EDT-owned session state machine, BGT process probing, startup coalescing, live `RangeMarker` tracking, and `@path#L...` formatting
+- **TerminalAccess.java** / **TerminalAdapter.java** / **ClassicTerminalSession.java** / **ModernTerminalSession.java** - Optional Terminal plugin boundary loaded exclusively via `META-INF/snakeorcamel-terminal.xml`, supporting both Classic and Reworked terminal engines
+
+Plugin configuration: `src/main/resources/META-INF/plugin.xml` (+ `META-INF/snakeorcamel-terminal.xml`)
+- Case conversion: Action ID `Name.Convert`, shortcuts `Ctrl+Alt+C` (`$default`) and `Ctrl+Cmd+C` (`Mac OS X`, `Mac OS X 10.5+`)
+- JSON Prettier: Tool window ID `"JSON Prettier"`, anchored to right sidebar, New UI 20×20 & 16×16 light/dark SVG icons
+- Agent Terminal: Application configurable `SnakeOrCamel.AgentTerminal`, actions `SnakeOrCamel.AgentTerminal.Run` and `SnakeOrCamel.AgentTerminal.InsertReference`, `ProjectActivity` startup hook
+- Dependencies: `com.intellij.modules.platform`, `com.intellij.modules.json`, optional `org.jetbrains.plugins.terminal`
 
 ## Tech Stack
 
-- Build, compilation, and tests: JDK 25 (class major version 69)
+- Build, compilation (`-Xlint:deprecation`), and tests: JDK 25 (class major version 69)
 - Gradle 9.9.2 with IntelliJ Platform Gradle Plugin 2.20.1
 - Compile, sandbox, and fixture-test IDE is IntelliJ IDEA 2026.2.4 (`sinceBuild` 262.11879.100, no `untilBuild`). Additional binary verification covers IDEA 2026.2.5 and 2026.3.
-- `test` includes utility and IntelliJ platform fixture tests.
-- Gson for JSON processing
+- `test` runs unit (JUnit 5) and IntelliJ platform fixture tests across `caseconvert`, `jsonprettier`, and `agentterminal`.
+- Explicit Gson dependency (`com.google.code.gson:gson`) for JSON processing
 
 Automated tests cover `ConvertUtil` and the registered case conversion action using IntelliJ editor fixtures, including multiple selections and grouped Undo/Redo. Changes to editor actions, Agent Terminal, or the JSON tool window also need manual sandbox smoke tests via `./gradlew runIde`; automated test success alone does not verify those UI behaviors.
 
