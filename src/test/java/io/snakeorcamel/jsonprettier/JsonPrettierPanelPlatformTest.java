@@ -2,6 +2,8 @@ package io.snakeorcamel.jsonprettier;
 
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.application.WriteIntentReadAction;
+import com.intellij.openapi.command.CommandEvent;
+import com.intellij.openapi.command.CommandListener;
 import com.intellij.openapi.command.WriteCommandAction;
 import com.intellij.openapi.command.undo.UndoManager;
 import com.intellij.openapi.editor.Editor;
@@ -96,11 +98,19 @@ public class JsonPrettierPanelPlatformTest extends BasePlatformTestCase {
     public void testFormattingIsOneUndoableCommand() throws Exception {
         String input = "{\"values\":[1,2]}";
         setText(input);
+        var commands = new ArrayList<String>();
+        getProject().getMessageBus().connect(getTestRootDisposable())
+                .subscribe(CommandListener.TOPIC, new CommandListener() {
+                    @Override public void commandStarted(@org.jetbrains.annotations.NotNull CommandEvent event) {
+                        commands.add(event.getCommandName());
+                    }
+                });
         click("Format");
         ApplicationManager.getApplication().invokeAndWait(() -> {
             var fileEditor = TextEditorProvider.getInstance().getTextEditor(editor);
             var undo = UndoManager.getInstance(getProject());
             assertEquals(JsonUtil.prettify(input), editor.getDocument().getText());
+            assertEquals(List.of("Format JSON"), commands);
             assertTrue(undo.isUndoAvailable(fileEditor));
             undo.undo(fileEditor);
             assertEquals(input, editor.getDocument().getText());
