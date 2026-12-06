@@ -63,8 +63,8 @@ Plugin configuration: `src/main/resources/META-INF/plugin.xml`
 - `test` includes utility and IntelliJ platform fixture tests.
 - Gson for JSON processing
 
-Automated tests cover `ConvertUtil` and the registered case conversion action using IntelliJ editor fixtures, including multiple selections and grouped Undo/Redo. Changes to editor actions or the JSON tool window also need the sandbox smoke tests described in `docs/development.md`; automated test success alone does not verify those UI behaviors.
+Automated tests cover `ConvertUtil` and the registered case conversion action using IntelliJ editor fixtures, including multiple selections and grouped Undo/Redo. Changes to editor actions, Agent Terminal, or the JSON tool window also need manual sandbox smoke tests via `./gradlew runIde`; automated test success alone does not verify those UI behaviors.
 
 Swing callbacks that access IntelliJ documents, PSI or folding models need a regression test through the actual button listener on EDT without implicit write intent. Disable the fixture's EDT/write-action wrappers for these tests and assert the incoming event is unlocked; a direct method call under the default fixture lock can hide threading bugs. Test asynchronous cancellation on disposal, unchanged input on errors, and Undo/Redo where documents are modified. `JsonPrettierPanelPlatformTest` demonstrates this pattern. Binary compatibility checks do not verify these runtime contracts.
 
-Use public IntelliJ IDEA 2026.2.4 APIs and Java 25. Keep Classic and Reworked terminal engines supported. See `docs/development.md` for setup and the manual verification checklist.
+Use public IntelliJ IDEA 2026.2.4 APIs and Java 25. Keep Classic and Reworked terminal engines supported.
