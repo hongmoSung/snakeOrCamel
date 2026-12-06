@@ -4,11 +4,18 @@ import com.intellij.openapi.actionSystem.ActionManager;
 import com.intellij.openapi.actionSystem.AnAction;
 import com.intellij.openapi.actionSystem.AnActionEvent;
 import com.intellij.openapi.actionSystem.IdeActions;
+import com.intellij.openapi.actionSystem.KeyboardShortcut;
 import com.intellij.openapi.actionSystem.Presentation;
+import com.intellij.openapi.actionSystem.Shortcut;
 import com.intellij.openapi.actionSystem.impl.SimpleDataContext;
 import com.intellij.openapi.fileTypes.PlainTextFileType;
+import com.intellij.openapi.keymap.Keymap;
+import com.intellij.openapi.keymap.KeymapManager;
 import com.intellij.testFramework.TestActionEvent;
 import com.intellij.testFramework.fixtures.BasePlatformTestCase;
+
+import javax.swing.KeyStroke;
+import java.util.List;
 
 /** Exercises the registered action against real editor documents and commands. */
 public class CaseConvertActionTest extends BasePlatformTestCase {
@@ -116,6 +123,21 @@ public class CaseConvertActionTest extends BasePlatformTestCase {
 
         myFixture.performEditorAction(IdeActions.ACTION_REDO);
         assertText(converted);
+    }
+
+    public void testRegistersPlatformSpecificKeymapShortcuts() {
+        KeymapManager manager = KeymapManager.getInstance();
+        KeyboardShortcut defaultShortcut = new KeyboardShortcut(KeyStroke.getKeyStroke("control alt C"), null);
+        KeyboardShortcut macShortcut = new KeyboardShortcut(KeyStroke.getKeyStroke("control meta C"), null);
+
+        assertShortcuts(manager.getKeymap(KeymapManager.DEFAULT_IDEA_KEYMAP), defaultShortcut);
+        assertShortcuts(manager.getKeymap(KeymapManager.MAC_OS_X_KEYMAP), macShortcut);
+        assertShortcuts(manager.getKeymap(KeymapManager.MAC_OS_X_10_5_PLUS_KEYMAP), macShortcut);
+    }
+
+    private static void assertShortcuts(Keymap keymap, Shortcut expected) {
+        assertNotNull("Expected keymap to exist", keymap);
+        assertEquals(List.of(expected), List.of(keymap.getShortcuts("Name.Convert")));
     }
 
     private void configure(String text) {

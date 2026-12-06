@@ -97,7 +97,9 @@ Convert between naming conventions, format JSON, and add file or line references
         >
             <add-to-group group-id="CodeFormatGroup" anchor="after" relative-to-action="ReformatCode"/>
             <add-to-group group-id="EditorPopupMenu" anchor="before" relative-to-action="ReformatCode"/>
-            <keyboard-shortcut keymap="$default" first-keystroke="control meta C"/>
+            <keyboard-shortcut keymap="$default" first-keystroke="control alt C"/>
+            <keyboard-shortcut keymap="Mac OS X" first-keystroke="control meta C" replace-all="true"/>
+            <keyboard-shortcut keymap="Mac OS X 10.5+" first-keystroke="control meta C" replace-all="true"/>
         </action>
     </actions>
 </idea-plugin>
