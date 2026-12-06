@@ -154,11 +154,13 @@ public class JsonPrettierPanel extends JPanel implements Disposable {
 
     private void showStatus(String message, boolean error) {
         statusLabel.setText(message);
+        statusLabel.setToolTipText(message);
         statusLabel.setForeground(error ? JBColor.RED : null);
     }
 
     private void clearStatus() {
         statusLabel.setText("");
+        statusLabel.setToolTipText(null);
         statusLabel.setForeground((Color) null);
     }
 
