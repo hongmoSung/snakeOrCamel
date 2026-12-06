@@ -212,7 +212,10 @@ public final class AgentConfigurable implements SearchableConfigurable {
         refreshDefault(); defaultProfile.setSelectedItem(null);
         for (AgentProfile profile : editedProfiles()) if (profile.id.equals(initialDefault)) defaultProfile.setSelectedItem(profile);
     }
-    @Override public void disposeUIResources() { panel = null; status = null; enabled = null; profiles = null; profileList = null; defaultProfile = null; }
+    @Override public void disposeUIResources() {
+        panel = null; status = null; enabled = null; profiles = null;
+        profileList = null; defaultProfile = null; initialProfiles = null; initialDefault = null;
+    }
 
     public static final class Parent implements SearchableConfigurable {
         @Override public @NotNull String getId() { return "SnakeOrCamel"; }

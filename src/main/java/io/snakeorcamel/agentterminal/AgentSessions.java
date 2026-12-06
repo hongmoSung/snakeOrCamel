@@ -92,11 +92,11 @@ public final class AgentSessions implements Disposable {
         if (!enabled() || editor.isDisposed()) return;
         EditorReference reference = null;
         try {
-            reference = new EditorReference(editor);
             long epoch = generation;
             AgentProfile profile = AgentProfiles.getInstance(project).defaultProfile();
             if (profile == null) profile = chooseDefault();
-            if (profile == null || epoch != generation || !enabled()) return;
+            if (profile == null || epoch != generation || !enabled() || editor.isDisposed()) return;
+            reference = new EditorReference(editor);
             if (request(profile.copy(), reference)) reference = null;
         } catch (RuntimeException | LinkageError ex) { report(ex); }
         finally { if (reference != null) reference.close(); }

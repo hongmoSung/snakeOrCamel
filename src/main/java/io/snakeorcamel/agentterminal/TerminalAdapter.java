@@ -83,7 +83,7 @@ public final class TerminalAdapter implements TerminalAccess {
                     } catch (RuntimeException ex) { /* Treat inaccessible content as removed. */ }
                     close();
                     invalidated.run();
-                }, ModalityState.nonModal());
+                }, ModalityState.nonModal(), ignored -> closed || project.isDisposed());
             }
             @Override public void contentRemoved(ContentManagerEvent e) { checkLater(); }
             @Override public void contentAdded(ContentManagerEvent e) { checkLater(); }
