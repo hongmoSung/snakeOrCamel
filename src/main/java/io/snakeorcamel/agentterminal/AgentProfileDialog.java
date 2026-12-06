@@ -3,11 +3,10 @@ package io.snakeorcamel.agentterminal;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.ComboBox;
 import com.intellij.openapi.ui.DialogWrapper;
-import org.jetbrains.annotations.Nullable;
-
-import javax.swing.*;
 import java.awt.BorderLayout;
 import java.util.List;
+import javax.swing.*;
+import org.jetbrains.annotations.Nullable;
 
 /** Shared profile chooser; cancellation never changes profile settings. */
 final class AgentProfileDialog extends DialogWrapper {
@@ -33,7 +32,8 @@ final class AgentProfileDialog extends DialogWrapper {
         return index < 0 ? null : profiles.getItemAt(index);
     }
 
-    @Override protected JComponent createCenterPanel() {
+    @Override
+    protected JComponent createCenterPanel() {
         var panel = new JPanel(new BorderLayout(0, 8));
         var label = new JLabel(message);
         label.setLabelFor(profiles);
@@ -42,5 +42,8 @@ final class AgentProfileDialog extends DialogWrapper {
         return panel;
     }
 
-    @Override public JComponent getPreferredFocusedComponent() { return profiles; }
+    @Override
+    public JComponent getPreferredFocusedComponent() {
+        return profiles;
+    }
 }

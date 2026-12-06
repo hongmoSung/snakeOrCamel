@@ -9,6 +9,13 @@ import org.jetbrains.annotations.Nullable;
 public final class LegacyAgentProfiles implements PersistentStateComponent<AgentProfiles.State> {
     private AgentProfiles.State previous;
 
-    @Override public @Nullable AgentProfiles.State getState() { return previous; }
-    @Override public void loadState(@NotNull AgentProfiles.State state) { previous = state; }
+    @Override
+    public @Nullable AgentProfiles.State getState() {
+        return previous;
+    }
+
+    @Override
+    public void loadState(@NotNull AgentProfiles.State state) {
+        previous = state;
+    }
 }

@@ -17,33 +17,34 @@ import com.intellij.openapi.project.DumbAware;
 import com.intellij.testFramework.ServiceContainerUtil;
 import com.intellij.testFramework.TestActionEvent;
 import com.intellij.testFramework.fixtures.BasePlatformTestCase;
-
-import javax.swing.JButton;
-import javax.swing.JCheckBox;
-import javax.swing.JComboBox;
-import javax.swing.JList;
 import java.awt.Component;
 import java.awt.Container;
 import java.util.ArrayList;
 import java.util.List;
+import javax.swing.JButton;
+import javax.swing.JCheckBox;
+import javax.swing.JComboBox;
+import javax.swing.JList;
 
 public class AgentActionsAndConfigurablePlatformTest extends BasePlatformTestCase {
     private Keymap originalKeymap;
     private Keymap scratchKeymap;
 
-    @Override protected void setUp() throws Exception {
+    @Override
+    protected void setUp() throws Exception {
         super.setUp();
         var manager = KeymapManagerEx.getInstanceEx();
         originalKeymap = manager.getActiveKeymap();
         scratchKeymap = originalKeymap.deriveKeymap("AgentActionsTest-" + System.nanoTime());
         manager.getSchemeManager().addScheme(scratchKeymap);
         manager.setActiveKeymap(scratchKeymap);
-        ServiceContainerUtil.replaceService(ApplicationManager.getApplication(),
-                AgentProfiles.class, new AgentProfiles(), getTestRootDisposable());
+        ServiceContainerUtil.replaceService(
+                ApplicationManager.getApplication(), AgentProfiles.class, new AgentProfiles(), getTestRootDisposable());
         AgentSettings.getInstance().loadState(new AgentSettings.State());
     }
 
-    @Override protected void tearDown() throws Exception {
+    @Override
+    protected void tearDown() throws Exception {
         try {
             AgentSettings.getInstance().getState().enabled = false;
             AgentKeymap.getInstance().reconcile();
@@ -70,30 +71,35 @@ public class AgentActionsAndConfigurablePlatformTest extends BasePlatformTestCas
         runAction.update(emptyEvent);
         assertFalse(emptyEvent.getPresentation().isEnabled());
 
-        AnActionEvent projectOnly = TestActionEvent.createTestEvent(runAction,
-                SimpleDataContext.getProjectContext(getProject()));
+        AnActionEvent projectOnly =
+                TestActionEvent.createTestEvent(runAction, SimpleDataContext.getProjectContext(getProject()));
         runAction.update(projectOnly);
         assertTrue(projectOnly.getPresentation().isEnabled());
 
-        AnActionEvent insertNoEditor = TestActionEvent.createTestEvent(insertAction,
-                SimpleDataContext.getProjectContext(getProject()));
+        AnActionEvent insertNoEditor =
+                TestActionEvent.createTestEvent(insertAction, SimpleDataContext.getProjectContext(getProject()));
         insertAction.update(insertNoEditor);
         assertFalse(insertNoEditor.getPresentation().isEnabled());
 
         myFixture.configureByText(PlainTextFileType.INSTANCE, "hello");
-        AnActionEvent insertWithEditor = TestActionEvent.createTestEvent(insertAction, SimpleDataContext.builder()
-                .add(CommonDataKeys.PROJECT, getProject())
-                .add(CommonDataKeys.EDITOR, myFixture.getEditor())
-                .build());
+        AnActionEvent insertWithEditor = TestActionEvent.createTestEvent(
+                insertAction,
+                SimpleDataContext.builder()
+                        .add(CommonDataKeys.PROJECT, getProject())
+                        .add(CommonDataKeys.EDITOR, myFixture.getEditor())
+                        .build());
         insertAction.update(insertWithEditor);
         assertTrue(insertWithEditor.getPresentation().isEnabled());
     }
 
     public void testActionsWhenDisabledOrWithoutProfilesNotifyWithoutTouchingTerminal() {
         var notifications = new ArrayList<String>();
-        getProject().getMessageBus().connect(getTestRootDisposable())
+        getProject()
+                .getMessageBus()
+                .connect(getTestRootDisposable())
                 .subscribe(Notifications.TOPIC, new Notifications() {
-                    @Override public void notify(@org.jetbrains.annotations.NotNull Notification notification) {
+                    @Override
+                    public void notify(@org.jetbrains.annotations.NotNull Notification notification) {
                         notifications.add(notification.getContent());
                     }
                 });
@@ -102,20 +108,22 @@ public class AgentActionsAndConfigurablePlatformTest extends BasePlatformTestCas
         AnAction insertAction = ActionManager.getInstance().getAction(AgentSettings.INSERT_ACTION);
         myFixture.configureByText(PlainTextFileType.INSTANCE, "hello");
 
-        runAction.actionPerformed(TestActionEvent.createTestEvent(runAction,
-                SimpleDataContext.getProjectContext(getProject())));
-        insertAction.actionPerformed(TestActionEvent.createTestEvent(insertAction, SimpleDataContext.builder()
-                .add(CommonDataKeys.PROJECT, getProject())
-                .add(CommonDataKeys.EDITOR, myFixture.getEditor())
-                .build()));
+        runAction.actionPerformed(
+                TestActionEvent.createTestEvent(runAction, SimpleDataContext.getProjectContext(getProject())));
+        insertAction.actionPerformed(TestActionEvent.createTestEvent(
+                insertAction,
+                SimpleDataContext.builder()
+                        .add(CommonDataKeys.PROJECT, getProject())
+                        .add(CommonDataKeys.EDITOR, myFixture.getEditor())
+                        .build()));
         assertEquals(2, notifications.size());
         assertTrue(notifications.getFirst().contains("Agent Terminal is off"));
 
         AgentKeymap.getInstance().applyEnabled(true);
         AgentProfiles.getInstance().saveProfiles(List.of(), "");
         notifications.clear();
-        runAction.actionPerformed(TestActionEvent.createTestEvent(runAction,
-                SimpleDataContext.getProjectContext(getProject())));
+        runAction.actionPerformed(
+                TestActionEvent.createTestEvent(runAction, SimpleDataContext.getProjectContext(getProject())));
         assertEquals(1, notifications.size());
         assertTrue(notifications.getFirst().contains("Add a launch profile"));
     }
@@ -130,8 +138,11 @@ public class AgentActionsAndConfigurablePlatformTest extends BasePlatformTestCas
             JList<?> profileList = find(root, JList.class);
             JComboBox<?> defaultCombo = find(root, JComboBox.class);
             JButton deleteButton = components(root).stream()
-                    .filter(JButton.class::isInstance).map(JButton.class::cast)
-                    .filter(b -> "Delete".equals(b.getText())).findFirst().orElseThrow();
+                    .filter(JButton.class::isInstance)
+                    .map(JButton.class::cast)
+                    .filter(b -> "Delete".equals(b.getText()))
+                    .findFirst()
+                    .orElseThrow();
 
             assertEquals(4, profileList.getModel().getSize());
             enabled.setSelected(true);
@@ -148,22 +159,26 @@ public class AgentActionsAndConfigurablePlatformTest extends BasePlatformTestCas
             assertTrue(AgentSettings.getInstance().isEnabled());
             assertEquals(3, AgentProfiles.getInstance().profiles().size());
             assertEquals(selected, AgentProfiles.getInstance().defaultProfile());
-            assertTrue(List.of(KeymapManager.getInstance().getActiveKeymap()
-                    .getShortcuts(AgentSettings.INSERT_ACTION)).contains(AgentKeymap.shortcut()));
+            assertTrue(List.of(KeymapManager.getInstance().getActiveKeymap().getShortcuts(AgentSettings.INSERT_ACTION))
+                    .contains(AgentKeymap.shortcut()));
 
             enabled.setSelected(false);
             assertTrue(configurable.isModified());
             configurable.apply();
             assertFalse(AgentSettings.getInstance().isEnabled());
-            assertFalse(List.of(KeymapManager.getInstance().getActiveKeymap()
-                    .getShortcuts(AgentSettings.INSERT_ACTION)).contains(AgentKeymap.shortcut()));
+            assertFalse(List.of(KeymapManager.getInstance().getActiveKeymap().getShortcuts(AgentSettings.INSERT_ACTION))
+                    .contains(AgentKeymap.shortcut()));
         } finally {
             configurable.disposeUIResources();
         }
     }
 
     private static <T extends Component> T find(Component root, Class<T> type) {
-        return components(root).stream().filter(type::isInstance).map(type::cast).findFirst().orElseThrow();
+        return components(root).stream()
+                .filter(type::isInstance)
+                .map(type::cast)
+                .findFirst()
+                .orElseThrow();
     }
 
     private static List<Component> components(Component root) {

@@ -4,8 +4,7 @@ import com.google.gson.*;
 
 public final class JsonUtil {
 
-    private JsonUtil() {
-    }
+    private JsonUtil() {}
 
     private static final Gson GSON = new GsonBuilder()
             .setPrettyPrinting()
@@ -13,8 +12,7 @@ public final class JsonUtil {
             .disableHtmlEscaping()
             .create();
 
-    public record FormatResult(String formatted, int arrayCount) {
-    }
+    public record FormatResult(String formatted, int arrayCount) {}
 
     public static FormatResult format(String json) {
         if (json == null || json.trim().isEmpty()) {
@@ -23,7 +21,8 @@ public final class JsonUtil {
 
         try {
             JsonElement jsonElement = JsonParser.parseString(json);
-            int arrayCount = jsonElement.isJsonArray() ? jsonElement.getAsJsonArray().size() : -1;
+            int arrayCount =
+                    jsonElement.isJsonArray() ? jsonElement.getAsJsonArray().size() : -1;
             return new FormatResult(GSON.toJson(jsonElement), arrayCount);
         } catch (JsonParseException e) {
             throw new IllegalArgumentException("Invalid JSON: " + e.getMessage(), e);

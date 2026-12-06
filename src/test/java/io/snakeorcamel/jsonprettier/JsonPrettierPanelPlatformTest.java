@@ -13,8 +13,6 @@ import com.intellij.openapi.ide.CopyPasteManager;
 import com.intellij.openapi.util.Disposer;
 import com.intellij.psi.PsiDocumentManager;
 import com.intellij.testFramework.fixtures.BasePlatformTestCase;
-
-import javax.swing.*;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.datatransfer.DataFlavor;
@@ -22,37 +20,48 @@ import java.awt.datatransfer.StringSelection;
 import java.awt.datatransfer.Transferable;
 import java.util.ArrayList;
 import java.util.List;
+import javax.swing.*;
 
 /** Real Swing button events, deliberately without the fixture's implicit EDT lock. */
 public class JsonPrettierPanelPlatformTest extends BasePlatformTestCase {
     private JsonPrettierPanel panel;
     private Editor editor;
 
-    @Override protected boolean runInDispatchThread() { return false; }
-    @Override protected boolean isWriteActionRequired() { return false; }
+    @Override
+    protected boolean runInDispatchThread() {
+        return false;
+    }
 
-    @Override protected void setUp() throws Exception {
+    @Override
+    protected boolean isWriteActionRequired() {
+        return false;
+    }
+
+    @Override
+    protected void setUp() throws Exception {
         super.setUp();
-        ApplicationManager.getApplication().invokeAndWait(() -> WriteIntentReadAction.run(() -> {
-            panel = new JsonPrettierPanel(getProject());
-            Disposer.register(getTestRootDisposable(), panel);
-            for (Editor candidate : EditorFactory.getInstance().getAllEditors()) {
-                if (panel.isAncestorOf(candidate.getComponent())) editor = candidate;
-            }
-            assertNotNull(editor);
-        }));
+        ApplicationManager.getApplication()
+                .invokeAndWait(() -> WriteIntentReadAction.run(() -> {
+                    panel = new JsonPrettierPanel(getProject());
+                    Disposer.register(getTestRootDisposable(), panel);
+                    for (Editor candidate : EditorFactory.getInstance().getAllEditors()) {
+                        if (panel.isAncestorOf(candidate.getComponent())) editor = candidate;
+                    }
+                    assertNotNull(editor);
+                }));
     }
 
     public void testFormatAndFoldButtonsFromUnlockedSwingEvent() throws Exception {
         String input = "[{\"name\":\"first\",\"values\":[1,2]},{\"name\":\"second\"}]";
         setText(input);
         click("Format");
-        ApplicationManager.getApplication().invokeAndWait(() -> WriteIntentReadAction.run(() -> {
-            assertEquals(JsonUtil.prettify(input), editor.getDocument().getText());
-            assertTrue(PsiDocumentManager.getInstance(getProject()).isCommitted(editor.getDocument()));
-            assertTrue(labels().contains("Array: 2 items"));
-            assertTrue(editor.getFoldingModel().getAllFoldRegions().length > 0);
-        }));
+        ApplicationManager.getApplication()
+                .invokeAndWait(() -> WriteIntentReadAction.run(() -> {
+                    assertEquals(JsonUtil.prettify(input), editor.getDocument().getText());
+                    assertTrue(PsiDocumentManager.getInstance(getProject()).isCommitted(editor.getDocument()));
+                    assertTrue(labels().contains("Array: 2 items"));
+                    assertTrue(editor.getFoldingModel().getAllFoldRegions().length > 0);
+                }));
         click("Collapse All");
         assertFoldsExpanded(false);
         click("Expand All");
@@ -65,9 +74,13 @@ public class JsonPrettierPanelPlatformTest extends BasePlatformTestCase {
         click("Format");
         ApplicationManager.getApplication().invokeAndWait(() -> {
             assertEquals(input, editor.getDocument().getText());
-            String error = labels().stream().filter(s -> s.startsWith("Invalid JSON:")).findFirst().orElse(null);
+            String error = labels().stream()
+                    .filter(s -> s.startsWith("Invalid JSON:"))
+                    .findFirst()
+                    .orElse(null);
             assertNotNull(error);
-            assertFalse("Error prefix should not be duplicated: " + error, error.startsWith("Invalid JSON: Invalid JSON:"));
+            assertFalse(
+                    "Error prefix should not be duplicated: " + error, error.startsWith("Invalid JSON: Invalid JSON:"));
         });
     }
 
@@ -99,9 +112,12 @@ public class JsonPrettierPanelPlatformTest extends BasePlatformTestCase {
         String input = "{\"values\":[1,2]}";
         setText(input);
         var commands = new ArrayList<String>();
-        getProject().getMessageBus().connect(getTestRootDisposable())
+        getProject()
+                .getMessageBus()
+                .connect(getTestRootDisposable())
                 .subscribe(CommandListener.TOPIC, new CommandListener() {
-                    @Override public void commandStarted(@org.jetbrains.annotations.NotNull CommandEvent event) {
+                    @Override
+                    public void commandStarted(@org.jetbrains.annotations.NotNull CommandEvent event) {
                         commands.add(event.getCommandName());
                     }
                 });
@@ -132,12 +148,14 @@ public class JsonPrettierPanelPlatformTest extends BasePlatformTestCase {
         try {
             click("Copy");
             ApplicationManager.getApplication().invokeAndWait(() -> {
-                assertEquals(JsonUtil.prettify(input), CopyPasteManager.getInstance().getContents(DataFlavor.stringFlavor));
+                assertEquals(
+                        JsonUtil.prettify(input), CopyPasteManager.getInstance().getContents(DataFlavor.stringFlavor));
                 assertEquals(JsonUtil.prettify(input), editor.getDocument().getText());
             });
         } finally {
-            ApplicationManager.getApplication().invokeAndWait(() -> CopyPasteManager.getInstance()
-                    .setContents(previous[0] == null ? new StringSelection("") : previous[0]));
+            ApplicationManager.getApplication()
+                    .invokeAndWait(() -> CopyPasteManager.getInstance()
+                            .setContents(previous[0] == null ? new StringSelection("") : previous[0]));
         }
     }
 
@@ -166,8 +184,9 @@ public class JsonPrettierPanelPlatformTest extends BasePlatformTestCase {
                 assertEquals("sentinel", CopyPasteManager.getInstance().getContents(DataFlavor.stringFlavor));
             });
         } finally {
-            ApplicationManager.getApplication().invokeAndWait(() -> CopyPasteManager.getInstance()
-                    .setContents(previous[0] == null ? new StringSelection("") : previous[0]));
+            ApplicationManager.getApplication()
+                    .invokeAndWait(() -> CopyPasteManager.getInstance()
+                            .setContents(previous[0] == null ? new StringSelection("") : previous[0]));
         }
     }
 
@@ -200,12 +219,14 @@ public class JsonPrettierPanelPlatformTest extends BasePlatformTestCase {
         setText(input);
         click("Collapse All");
         click("Expand All");
-        ApplicationManager.getApplication().invokeAndWait(() -> assertEquals(input, editor.getDocument().getText()));
+        ApplicationManager.getApplication()
+                .invokeAndWait(() -> assertEquals(input, editor.getDocument().getText()));
     }
 
     private void setText(String text) {
-        ApplicationManager.getApplication().invokeAndWait(() ->
-                WriteCommandAction.runWriteCommandAction(getProject(), () -> editor.getDocument().setText(text)));
+        ApplicationManager.getApplication()
+                .invokeAndWait(() -> WriteCommandAction.runWriteCommandAction(
+                        getProject(), () -> editor.getDocument().setText(text)));
     }
 
     private void click(String text) throws Exception {
@@ -217,14 +238,19 @@ public class JsonPrettierPanelPlatformTest extends BasePlatformTestCase {
 
     private void assertUnlockedEvent() {
         assertTrue(SwingUtilities.isEventDispatchThread());
-        assertFalse("Regression requires an EDT event without write intent",
+        assertFalse(
+                "Regression requires an EDT event without write intent",
                 ApplicationManager.getApplication().isWriteIntentLockAcquired());
         assertFalse(ApplicationManager.getApplication().isWriteAccessAllowed());
     }
 
     private JButton button(String text) {
-        return components(panel).stream().filter(JButton.class::isInstance)
-                .map(JButton.class::cast).filter(b -> text.equals(b.getText())).findFirst().orElseThrow();
+        return components(panel).stream()
+                .filter(JButton.class::isInstance)
+                .map(JButton.class::cast)
+                .filter(b -> text.equals(b.getText()))
+                .findFirst()
+                .orElseThrow();
     }
 
     private void assertFoldsExpanded(boolean expanded) {
@@ -237,8 +263,12 @@ public class JsonPrettierPanelPlatformTest extends BasePlatformTestCase {
     }
 
     private List<String> labels() {
-        return components(panel).stream().filter(JLabel.class::isInstance)
-                .map(JLabel.class::cast).map(JLabel::getText).filter(java.util.Objects::nonNull).toList();
+        return components(panel).stream()
+                .filter(JLabel.class::isInstance)
+                .map(JLabel.class::cast)
+                .map(JLabel::getText)
+                .filter(java.util.Objects::nonNull)
+                .toList();
     }
 
     private static List<Component> components(Container parent) {

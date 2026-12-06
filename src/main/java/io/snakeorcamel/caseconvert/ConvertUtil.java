@@ -2,8 +2,7 @@ package io.snakeorcamel.caseconvert;
 
 public final class ConvertUtil {
 
-    private ConvertUtil() {
-    }
+    private ConvertUtil() {}
 
     public static String toCamelCase(String text) {
         if (text == null || text.isEmpty()) {
@@ -80,9 +79,8 @@ public final class ConvertUtil {
         }
         char prev = text.charAt(i - 1);
         boolean prevIsLowerOrDigit = Character.isLowerCase(prev) || Character.isDigit(prev);
-        boolean endOfUpperRun = Character.isUpperCase(prev)
-                && i + 1 < text.length()
-                && Character.isLowerCase(text.charAt(i + 1));
+        boolean endOfUpperRun =
+                Character.isUpperCase(prev) && i + 1 < text.length() && Character.isLowerCase(text.charAt(i + 1));
         return prevIsLowerOrDigit || endOfUpperRun;
     }
 

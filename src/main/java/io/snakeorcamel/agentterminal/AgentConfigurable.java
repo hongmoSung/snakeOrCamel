@@ -12,11 +12,11 @@ import com.intellij.openapi.ui.ComboBox;
 import com.intellij.openapi.ui.DialogWrapper;
 import com.intellij.openapi.ui.ValidationInfo;
 import com.intellij.ui.components.JBLabel;
+import java.awt.*;
 import java.util.List;
+import javax.swing.*;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import javax.swing.*;
-import java.awt.*;
 
 public final class AgentConfigurable implements SearchableConfigurable {
     private DefaultListModel<AgentProfile> profiles;
@@ -28,11 +28,22 @@ public final class AgentConfigurable implements SearchableConfigurable {
     private JCheckBox enabled;
     private JBLabel status;
     private JPanel panel;
-    @Override public @NotNull String getId() { return "SnakeOrCamel.AgentTerminal"; }
-    @Override public String getDisplayName() { return "Agent Terminal"; }
-    @Override public JComponent createComponent() {
+
+    @Override
+    public @NotNull String getId() {
+        return "SnakeOrCamel.AgentTerminal";
+    }
+
+    @Override
+    public String getDisplayName() {
+        return "Agent Terminal";
+    }
+
+    @Override
+    public JComponent createComponent() {
         panel = new JPanel(new BorderLayout(0, 12));
-        JPanel top = new JPanel(); top.setLayout(new BoxLayout(top, BoxLayout.Y_AXIS));
+        JPanel top = new JPanel();
+        top.setLayout(new BoxLayout(top, BoxLayout.Y_AXIS));
         enabled = new JCheckBox("Enable Agent Terminal integration (all projects)");
         top.add(new JLabel("<html><b>References target a dedicated tab for the default agent profile.</b><br>"
                 + "Run Agent and the reference shortcut share the same tab and startup.<br>"
@@ -44,13 +55,19 @@ public final class AgentConfigurable implements SearchableConfigurable {
                 + "Enabling or opening a project never launches an agent. Restored tabs are not adopted.<br>"
                 + "Other plugins may separately share editor context automatically.<br>"
                 + "Startup confirmation does not detect login or permission prompts.</html>"));
-        top.add(Box.createVerticalStrut(12)); top.add(enabled);
-        for (String[] plugin : new String[][]{{"Terminal", "org.jetbrains.plugins.terminal"},
-                {"Claude Code", "com.anthropic.code.plugin"}, {"Codex CLI", "com.github.codexjb"},
-                {"Junie", "org.jetbrains.junie"}}) {
+        top.add(Box.createVerticalStrut(12));
+        top.add(enabled);
+        for (String[] plugin : new String[][] {
+            {"Terminal", "org.jetbrains.plugins.terminal"},
+            {"Claude Code", "com.anthropic.code.plugin"},
+            {"Codex CLI", "com.github.codexjb"},
+            {"Junie", "org.jetbrains.junie"}
+        }) {
             top.add(new JLabel(plugin[0] + ": " + pluginStatus(plugin[1])));
         }
-        status = new JBLabel(AgentKeymap.getInstance().status()).setAllowAutoWrapping(true).setCopyable(true);
+        status = new JBLabel(AgentKeymap.getInstance().status())
+                .setAllowAutoWrapping(true)
+                .setCopyable(true);
         top.add(status);
         JButton keymap = new JButton("Open Keymap Settings…");
         keymap.addActionListener(e -> openKeymapSettings());
@@ -62,42 +79,58 @@ public final class AgentConfigurable implements SearchableConfigurable {
         }
         panel.add(top, BorderLayout.NORTH);
         panel.add(profilePanel(), BorderLayout.CENTER);
-        reset(); return panel;
+        reset();
+        return panel;
     }
+
     static String pluginStatus(String id) {
         PluginId plugin = PluginId.getId(id);
-        return !PluginManagerCore.isPluginInstalled(plugin) ? "not installed"
+        return !PluginManagerCore.isPluginInstalled(plugin)
+                ? "not installed"
                 : PluginManagerCore.isDisabled(plugin) ? "installed, disabled" : "installed, enabled";
     }
+
     private JComponent profilePanel() {
         JPanel area = new JPanel(new BorderLayout(8, 8));
         area.setBorder(BorderFactory.createTitledBorder("Launch profiles (all projects)"));
-        profiles = new DefaultListModel<>(); profileList = new JList<>(profiles);
+        profiles = new DefaultListModel<>();
+        profileList = new JList<>(profiles);
         area.add(new JScrollPane(profileList), BorderLayout.CENTER);
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        for (String label : new String[]{"Add…", "Edit…", "Delete"}) {
-            JButton button = new JButton(label); buttons.add(button);
+        for (String label : new String[] {"Add…", "Edit…", "Delete"}) {
+            JButton button = new JButton(label);
+            buttons.add(button);
             button.addActionListener(e -> {
                 int index = profileList.getSelectedIndex();
                 if (label.equals("Delete")) {
-                    if (index >= 0) { profiles.remove(index); refreshDefault(); }
+                    if (index >= 0) {
+                        profiles.remove(index);
+                        refreshDefault();
+                    }
                 } else {
                     if (label.equals("Edit…") && index < 0) return;
-                    AgentProfile edited = editProfile(label.equals("Add…") ? new AgentProfile() : profiles.get(index).copy());
+                    AgentProfile edited = editProfile(
+                            label.equals("Add…")
+                                    ? new AgentProfile()
+                                    : profiles.get(index).copy());
                     if (edited != null) {
-                        if (label.equals("Add…")) profiles.addElement(edited); else profiles.set(index, edited);
+                        if (label.equals("Add…")) profiles.addElement(edited);
+                        else profiles.set(index, edited);
                         refreshDefault();
                     }
                 }
             });
         }
         defaultProfile = new JComboBox<>();
-        buttons.add(new JLabel("Default:")); buttons.add(defaultProfile);
+        buttons.add(new JLabel("Default:"));
+        buttons.add(defaultProfile);
         area.add(buttons, BorderLayout.SOUTH);
         return area;
     }
+
     private void openKeymapSettings() {
-        Settings settings = panel == null ? null
+        Settings settings = panel == null
+                ? null
                 : Settings.KEY.getData(DataManager.getInstance().getDataContext(panel));
         if (settings != null) {
             var target = settings.find("preferences.keymap");
@@ -108,6 +141,7 @@ public final class AgentConfigurable implements SearchableConfigurable {
         }
         ShowSettingsUtil.getInstance().showSettingsDialog(null, "Keymap");
     }
+
     private AgentProfile editProfile(AgentProfile profile) {
         var dialog = panel == null ? new ProfileEditorDialog(profile) : new ProfileEditorDialog(panel, profile);
         return dialog.showAndGet() ? dialog.editedProfile() : null;
@@ -157,25 +191,37 @@ public final class AgentConfigurable implements SearchableConfigurable {
             kind.setSelectedItem(selected);
         }
 
-        @Override protected JComponent createCenterPanel() {
+        @Override
+        protected JComponent createCenterPanel() {
             JPanel form = new JPanel(new GridLayout(0, 2, 8, 8));
-            form.add(new JLabel("Name")); form.add(name);
-            form.add(new JLabel("Kind")); form.add(kind);
-            form.add(new JLabel("Shell command (executed verbatim)")); form.add(command);
-            form.add(new JLabel("Working directory (blank = project root)")); form.add(directory);
+            form.add(new JLabel("Name"));
+            form.add(name);
+            form.add(new JLabel("Kind"));
+            form.add(kind);
+            form.add(new JLabel("Shell command (executed verbatim)"));
+            form.add(command);
+            form.add(new JLabel("Working directory (blank = project root)"));
+            form.add(directory);
             return form;
         }
 
-        @Override public JComponent getPreferredFocusedComponent() { return name; }
+        @Override
+        public JComponent getPreferredFocusedComponent() {
+            return name;
+        }
 
-        @Override protected @Nullable ValidationInfo doValidate() {
+        @Override
+        protected @Nullable ValidationInfo doValidate() {
             AgentProfile candidate = editedProfile();
             try {
                 candidate.validate();
                 return null;
             } catch (IllegalArgumentException ex) {
-                JComponent focus = candidate.name.isBlank() || AgentProfile.hasControl(candidate.name) ? name
-                        : candidate.command.isBlank() || AgentProfile.hasControl(candidate.command) ? command : directory;
+                JComponent focus = candidate.name.isBlank() || AgentProfile.hasControl(candidate.name)
+                        ? name
+                        : candidate.command.isBlank() || AgentProfile.hasControl(candidate.command)
+                                ? command
+                                : directory;
                 return new ValidationInfo(ex.getMessage(), focus);
             }
         }
@@ -189,32 +235,49 @@ public final class AgentConfigurable implements SearchableConfigurable {
             return result;
         }
     }
-    private List<AgentProfile> editedProfiles() { return java.util.Collections.list(profiles.elements()); }
+
+    private List<AgentProfile> editedProfiles() {
+        return java.util.Collections.list(profiles.elements());
+    }
+
     private String selectedDefault() {
         AgentProfile selected = (AgentProfile) defaultProfile.getSelectedItem();
         return selected == null ? "" : selected.id;
     }
+
     private void refreshDefault() {
-        String id = selectedDefault(); defaultProfile.removeAllItems(); defaultProfile.addItem(null);
+        String id = selectedDefault();
+        defaultProfile.removeAllItems();
+        defaultProfile.addItem(null);
         for (AgentProfile profile : editedProfiles()) {
             defaultProfile.addItem(profile);
             if (profile.id.equals(id)) defaultProfile.setSelectedItem(profile);
         }
     }
-    @Override public boolean isModified() {
+
+    @Override
+    public boolean isModified() {
         return enabled != null && (enabled.isSelected() != initialEnabled || profilesModified());
     }
+
     private boolean profilesModified() {
         return !editedProfiles().equals(initialProfiles) || !selectedDefault().equals(initialDefault);
     }
-    @Override public void apply() throws ConfigurationException {
-        try { for (AgentProfile profile : editedProfiles()) profile.validate(); }
-        catch (IllegalArgumentException ex) { throw new ConfigurationException(ex.getMessage()); }
+
+    @Override
+    public void apply() throws ConfigurationException {
+        try {
+            for (AgentProfile profile : editedProfiles()) profile.validate();
+        } catch (IllegalArgumentException ex) {
+            throw new ConfigurationException(ex.getMessage());
+        }
         if (profilesModified()) AgentProfiles.getInstance().saveProfiles(editedProfiles(), selectedDefault());
         if (enabled.isSelected() != initialEnabled) AgentKeymap.getInstance().applyEnabled(enabled.isSelected());
         reset();
     }
-    @Override public void reset() {
+
+    @Override
+    public void reset() {
         if (enabled == null) return;
         initialEnabled = AgentSettings.getInstance().isEnabled();
         enabled.setSelected(initialEnabled);
@@ -222,20 +285,48 @@ public final class AgentConfigurable implements SearchableConfigurable {
         AgentProfiles shared = AgentProfiles.getInstance();
         initialProfiles = shared.profiles();
         initialDefault = shared.getState().defaultId;
-        profiles.clear(); initialProfiles.forEach(profiles::addElement);
-        refreshDefault(); defaultProfile.setSelectedItem(null);
-        for (AgentProfile profile : editedProfiles()) if (profile.id.equals(initialDefault)) defaultProfile.setSelectedItem(profile);
+        profiles.clear();
+        initialProfiles.forEach(profiles::addElement);
+        refreshDefault();
+        defaultProfile.setSelectedItem(null);
+        for (AgentProfile profile : editedProfiles())
+            if (profile.id.equals(initialDefault)) defaultProfile.setSelectedItem(profile);
     }
-    @Override public void disposeUIResources() {
-        panel = null; status = null; enabled = null; profiles = null;
-        profileList = null; defaultProfile = null; initialProfiles = null; initialDefault = null;
+
+    @Override
+    public void disposeUIResources() {
+        panel = null;
+        status = null;
+        enabled = null;
+        profiles = null;
+        profileList = null;
+        defaultProfile = null;
+        initialProfiles = null;
+        initialDefault = null;
     }
 
     public static final class Parent implements SearchableConfigurable {
-        @Override public @NotNull String getId() { return "SnakeOrCamel"; }
-        @Override public String getDisplayName() { return "SnakeOrCamel"; }
-        @Override public JComponent createComponent() { return new JLabel("Configure Agent Terminal in the child page."); }
-        @Override public boolean isModified() { return false; }
-        @Override public void apply() {}
+        @Override
+        public @NotNull String getId() {
+            return "SnakeOrCamel";
+        }
+
+        @Override
+        public String getDisplayName() {
+            return "SnakeOrCamel";
+        }
+
+        @Override
+        public JComponent createComponent() {
+            return new JLabel("Configure Agent Terminal in the child page.");
+        }
+
+        @Override
+        public boolean isModified() {
+            return false;
+        }
+
+        @Override
+        public void apply() {}
     }
 }

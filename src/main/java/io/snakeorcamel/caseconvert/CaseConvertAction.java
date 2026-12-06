@@ -9,10 +9,9 @@ import com.intellij.openapi.editor.Document;
 import com.intellij.openapi.editor.Editor;
 import com.intellij.openapi.project.DumbAwareAction;
 import com.intellij.openapi.project.Project;
-import org.jetbrains.annotations.NotNull;
-
 import java.util.ArrayList;
 import java.util.List;
+import org.jetbrains.annotations.NotNull;
 
 public class CaseConvertAction extends DumbAwareAction {
 
@@ -66,21 +65,19 @@ public class CaseConvertAction extends DumbAwareAction {
             return;
         }
         Project project = e.getData(CommonDataKeys.PROJECT);
-        WriteCommandAction.writeCommandAction(project)
-                .withName(COMMAND_NAME)
-                .run(() -> {
-                    for (Replacement replacement : replacements) {
-                        Caret caret = replacement.caret();
-                        if (!caret.isValid() || !caret.hasSelection()) {
-                            continue;
-                        }
-                        int start = caret.getSelectionStart();
-                        int end = caret.getSelectionEnd();
-                        if (document.getRangeGuard(start, end) == null) {
-                            document.replaceString(start, end, replacement.converted());
-                        }
-                    }
-                });
+        WriteCommandAction.writeCommandAction(project).withName(COMMAND_NAME).run(() -> {
+            for (Replacement replacement : replacements) {
+                Caret caret = replacement.caret();
+                if (!caret.isValid() || !caret.hasSelection()) {
+                    continue;
+                }
+                int start = caret.getSelectionStart();
+                int end = caret.getSelectionEnd();
+                if (document.getRangeGuard(start, end) == null) {
+                    document.replaceString(start, end, replacement.converted());
+                }
+            }
+        });
     }
 
     private static boolean hasEditableSelection(Editor editor) {

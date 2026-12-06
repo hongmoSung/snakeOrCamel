@@ -1,11 +1,11 @@
 package io.snakeorcamel.jsonprettier;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 class JsonUtilTest {
 
@@ -65,8 +65,7 @@ class JsonUtilTest {
 
     @Test
     void rejectsInvalidJsonWithSinglePrefix() {
-        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
-                () -> JsonUtil.format("{\"name\":"));
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> JsonUtil.format("{\"name\":"));
 
         assertTrue(ex.getMessage().startsWith("Invalid JSON: "));
         assertFalse(ex.getMessage().startsWith("Invalid JSON: Invalid JSON:"));

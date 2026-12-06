@@ -1,5 +1,6 @@
 package io.snakeorcamel.jsonprettier;
 
+import com.intellij.codeInsight.folding.CodeFoldingManager;
 import com.intellij.ide.highlighter.HighlighterFactory;
 import com.intellij.json.JsonFileType;
 import com.intellij.openapi.Disposable;
@@ -18,18 +19,16 @@ import com.intellij.openapi.project.Project;
 import com.intellij.psi.PsiDocumentManager;
 import com.intellij.psi.PsiFile;
 import com.intellij.psi.PsiFileFactory;
-import com.intellij.codeInsight.folding.CodeFoldingManager;
 import com.intellij.ui.JBColor;
 import com.intellij.ui.components.JBLabel;
 import com.intellij.util.LocalTimeCounter;
-import org.jetbrains.annotations.NotNull;
-
-import javax.swing.JButton;
-import javax.swing.JPanel;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.datatransfer.StringSelection;
+import javax.swing.JButton;
+import javax.swing.JPanel;
+import org.jetbrains.annotations.NotNull;
 
 public class JsonPrettierPanel extends JPanel implements Disposable {
 
@@ -57,15 +56,14 @@ public class JsonPrettierPanel extends JPanel implements Disposable {
 
     private static Editor createJsonEditor(Project project) {
         FileType jsonType = JsonFileType.INSTANCE;
-        PsiFile psiFile = PsiFileFactory.getInstance(project).createFileFromText(
-                BUFFER_NAME, jsonType, "", LocalTimeCounter.currentTime(), true, false);
+        PsiFile psiFile = PsiFileFactory.getInstance(project)
+                .createFileFromText(BUFFER_NAME, jsonType, "", LocalTimeCounter.currentTime(), true, false);
         Document document = PsiDocumentManager.getInstance(project).getDocument(psiFile);
         if (document == null) {
             document = EditorFactory.getInstance().createDocument("");
         }
 
-        EditorEx editor = (EditorEx) EditorFactory.getInstance()
-                .createEditor(document, project, jsonType, false);
+        EditorEx editor = (EditorEx) EditorFactory.getInstance().createEditor(document, project, jsonType, false);
         editor.setHighlighter(HighlighterFactory.createHighlighter(project, jsonType));
         editor.getSettings().setLineNumbersShown(true);
         editor.getSettings().setFoldingOutlineShown(true);
@@ -141,8 +139,11 @@ public class JsonPrettierPanel extends JPanel implements Disposable {
 
     private void scheduleEditorAction(Runnable action) {
         // Plain Swing events do not guarantee write intent or a write-safe context.
-        ApplicationManager.getApplication().invokeLater(action,
-                ModalityState.stateForComponent(this), ignored -> project.isDisposed() || editor.isDisposed());
+        ApplicationManager.getApplication()
+                .invokeLater(
+                        action,
+                        ModalityState.stateForComponent(this),
+                        ignored -> project.isDisposed() || editor.isDisposed());
     }
 
     private void copyToClipboard() {

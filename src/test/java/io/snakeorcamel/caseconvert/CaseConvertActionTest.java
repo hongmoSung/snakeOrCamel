@@ -20,9 +20,8 @@ import com.intellij.openapi.keymap.KeymapManager;
 import com.intellij.openapi.project.DumbAware;
 import com.intellij.testFramework.TestActionEvent;
 import com.intellij.testFramework.fixtures.BasePlatformTestCase;
-
-import javax.swing.KeyStroke;
 import java.util.List;
+import javax.swing.KeyStroke;
 
 /** Exercises the registered action against real editor documents and commands. */
 public class CaseConvertActionTest extends BasePlatformTestCase {
@@ -60,7 +59,8 @@ public class CaseConvertActionTest extends BasePlatformTestCase {
     }
 
     public void testConvertsMultipleSelectionsWithDifferentLengthChanges() {
-        configure("<selection><caret>first_name</selection> + <selection><caret>secondValue</selection> + <selection><caret>third-name</selection>");
+        configure(
+                "<selection><caret>first_name</selection> + <selection><caret>secondValue</selection> + <selection><caret>third-name</selection>");
         assertEquals(3, myFixture.getEditor().getCaretModel().getCaretCount());
 
         convert();
@@ -120,7 +120,8 @@ public class CaseConvertActionTest extends BasePlatformTestCase {
     public void testUndoesAndRedoesAllSelectionsAsOneCommand() {
         String original = "first_name + secondValue + third-name";
         String converted = "firstName + second_value + thirdName";
-        configure("<selection><caret>first_name</selection> + <selection><caret>secondValue</selection> + <selection><caret>third-name</selection>");
+        configure(
+                "<selection><caret>first_name</selection> + <selection><caret>secondValue</selection> + <selection><caret>third-name</selection>");
 
         convert();
         assertText(converted);
@@ -148,10 +149,12 @@ public class CaseConvertActionTest extends BasePlatformTestCase {
         document.setReadOnly(true);
         try {
             AnAction action = action();
-            AnActionEvent event = TestActionEvent.createTestEvent(action, SimpleDataContext.builder()
-                    .add(CommonDataKeys.EDITOR, myFixture.getEditor())
-                    .add(CommonDataKeys.PROJECT, getProject())
-                    .build());
+            AnActionEvent event = TestActionEvent.createTestEvent(
+                    action,
+                    SimpleDataContext.builder()
+                            .add(CommonDataKeys.EDITOR, myFixture.getEditor())
+                            .add(CommonDataKeys.PROJECT, getProject())
+                            .build());
 
             action.update(event);
             assertFalse(event.getPresentation().isEnabled());
@@ -170,10 +173,12 @@ public class CaseConvertActionTest extends BasePlatformTestCase {
         try {
             viewer.getSelectionModel().setSelection(0, document.getTextLength());
             AnAction action = action();
-            AnActionEvent event = TestActionEvent.createTestEvent(action, SimpleDataContext.builder()
-                    .add(CommonDataKeys.EDITOR, viewer)
-                    .add(CommonDataKeys.PROJECT, getProject())
-                    .build());
+            AnActionEvent event = TestActionEvent.createTestEvent(
+                    action,
+                    SimpleDataContext.builder()
+                            .add(CommonDataKeys.EDITOR, viewer)
+                            .add(CommonDataKeys.PROJECT, getProject())
+                            .build());
 
             action.update(event);
             assertFalse(event.getPresentation().isEnabled());
@@ -230,7 +235,9 @@ public class CaseConvertActionTest extends BasePlatformTestCase {
         configure("<selection><caret>   </selection> + <selection><caret>single</selection>");
         long stamp = myFixture.getEditor().getDocument().getModificationStamp();
         var commands = new java.util.ArrayList<String>();
-        getProject().getMessageBus().connect(getTestRootDisposable())
+        getProject()
+                .getMessageBus()
+                .connect(getTestRootDisposable())
                 .subscribe(CommandListener.TOPIC, new CommandListener() {
                     @Override
                     public void commandStarted(@org.jetbrains.annotations.NotNull CommandEvent event) {
@@ -248,7 +255,9 @@ public class CaseConvertActionTest extends BasePlatformTestCase {
     public void testRecordsNamedUndoCommand() {
         configure("<selection><caret>my_var</selection>");
         var commands = new java.util.ArrayList<String>();
-        getProject().getMessageBus().connect(getTestRootDisposable())
+        getProject()
+                .getMessageBus()
+                .connect(getTestRootDisposable())
                 .subscribe(CommandListener.TOPIC, new CommandListener() {
                     @Override
                     public void commandStarted(@org.jetbrains.annotations.NotNull CommandEvent event) {

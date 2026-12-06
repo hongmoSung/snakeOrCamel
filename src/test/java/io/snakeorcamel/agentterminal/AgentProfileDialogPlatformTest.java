@@ -1,8 +1,8 @@
 package io.snakeorcamel.agentterminal;
 
 import com.intellij.openapi.ui.ComboBox;
-import com.intellij.openapi.util.Disposer;
 import com.intellij.openapi.ui.DialogWrapper;
+import com.intellij.openapi.util.Disposer;
 import com.intellij.testFramework.fixtures.BasePlatformTestCase;
 import java.util.List;
 
@@ -17,13 +17,16 @@ public class AgentProfileDialogPlatformTest extends BasePlatformTestCase {
             assertSame(second, dialog.selectedProfile());
             dialog.close(DialogWrapper.OK_EXIT_CODE);
             assertTrue(dialog.isOK());
-        } finally { Disposer.dispose(dialog.getDisposable()); }
+        } finally {
+            Disposer.dispose(dialog.getDisposable());
+        }
     }
 
     public void testCancellationDoesNotChangeDefault() {
         var profiles = AgentProfiles.getInstance(getProject());
         String original = profiles.getState().defaultId;
-        var choices = List.of(new AgentProfile("Claude", AgentProfile.Kind.Claude, "claude"),
+        var choices = List.of(
+                new AgentProfile("Claude", AgentProfile.Kind.Claude, "claude"),
                 new AgentProfile("Codex", AgentProfile.Kind.Codex, "codex"));
         var dialog = new AgentProfileDialog(getProject(), choices, "Agent Terminal", "Choose a default.");
         try {
@@ -31,7 +34,9 @@ public class AgentProfileDialogPlatformTest extends BasePlatformTestCase {
             dialog.doCancelAction();
             assertFalse(dialog.isOK());
             assertEquals(original, profiles.getState().defaultId);
-        } finally { Disposer.dispose(dialog.getDisposable()); }
+        } finally {
+            Disposer.dispose(dialog.getDisposable());
+        }
     }
 
     public void testEmptyChoicesCannotBeConfirmed() {
@@ -39,14 +44,18 @@ public class AgentProfileDialogPlatformTest extends BasePlatformTestCase {
         try {
             assertNull(dialog.selectedProfile());
             assertFalse(dialog.isOKActionEnabled());
-        } finally { Disposer.dispose(dialog.getDisposable()); }
+        } finally {
+            Disposer.dispose(dialog.getDisposable());
+        }
     }
 
     public void testProfileEditorDialogValidatesInlineAndReturnsEditedCopy() {
         var empty = new AgentConfigurable.ProfileEditorDialog(new AgentProfile());
         try {
             assertNotNull(empty.doValidate());
-        } finally { Disposer.dispose(empty.getDisposable()); }
+        } finally {
+            Disposer.dispose(empty.getDisposable());
+        }
 
         var original = new AgentProfile("Claude", AgentProfile.Kind.Claude, "claude");
         var editor = new AgentConfigurable.ProfileEditorDialog(original);
@@ -54,7 +63,9 @@ public class AgentProfileDialogPlatformTest extends BasePlatformTestCase {
             assertNull(editor.doValidate());
             assertEquals(original, editor.editedProfile());
             assertNotSame(original, editor.editedProfile());
-        } finally { Disposer.dispose(editor.getDisposable()); }
+        } finally {
+            Disposer.dispose(editor.getDisposable());
+        }
     }
 
     public void testProfileEditorDialogPrefillsDefaultsForAntigravityAndJunieWithoutOverwritingCustomValues() {
@@ -73,7 +84,9 @@ public class AgentProfileDialogPlatformTest extends BasePlatformTestCase {
             assertEquals(AgentProfile.Kind.Junie, junie.kind);
             assertEquals("junie", junie.command);
             assertNull(fresh.doValidate());
-        } finally { Disposer.dispose(fresh.getDisposable()); }
+        } finally {
+            Disposer.dispose(fresh.getDisposable());
+        }
 
         var customized = new AgentConfigurable.ProfileEditorDialog(
                 new AgentProfile("My Agent", AgentProfile.Kind.Codex, "codex --resume"));
@@ -83,6 +96,8 @@ public class AgentProfileDialogPlatformTest extends BasePlatformTestCase {
             assertEquals("My Agent", edited.name);
             assertEquals("codex --resume", edited.command);
             assertEquals(AgentProfile.Kind.Antigravity, edited.kind);
-        } finally { Disposer.dispose(customized.getDisposable()); }
+        } finally {
+            Disposer.dispose(customized.getDisposable());
+        }
     }
 }
