@@ -119,7 +119,7 @@ public class AgentKeymapPlatformTest extends BasePlatformTestCase {
     }
     public void testOpeningAndCancellingSettingsDoesNotChangeKeymap() {
         Keymap keymap = manager().getActiveKeymap(); keymap.addShortcut(CONFLICT, AgentKeymap.shortcut());
-        var configurable = new AgentConfigurable(getProject());
+        var configurable = new AgentConfigurable();
         configurable.createComponent(); configurable.reset(); configurable.disposeUIResources();
         assertFalse(AgentSettings.getInstance().isEnabled());
         assertTrue(has(keymap, CONFLICT, AgentKeymap.shortcut()));

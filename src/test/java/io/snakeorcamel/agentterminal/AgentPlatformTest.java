@@ -47,6 +47,31 @@ public class AgentPlatformTest extends BasePlatformTestCase {
         shared.saveProfiles(List.of(), "");
         assertEmpty(AgentProfiles.getInstance(getProject()).profiles());
     }
+    public void testStartupImportsLegacyProfilesAndConfigurableIsApplicationScoped() {
+        var legacy = new LegacyAgentProfiles();
+        var previous = new AgentProfiles.State();
+        var codex = previous.profiles.getLast();
+        codex.command = "codex --startup";
+        previous.defaultId = codex.id;
+        legacy.loadState(previous);
+        ServiceContainerUtil.replaceService(getProject(), LegacyAgentProfiles.class, legacy, getTestRootDisposable());
+
+        new AgentStartup().execute(getProject(), new kotlin.coroutines.Continuation<>() {
+            @Override public @org.jetbrains.annotations.NotNull kotlin.coroutines.CoroutineContext getContext() {
+                return kotlin.coroutines.EmptyCoroutineContext.INSTANCE;
+            }
+            @Override public void resumeWith(@org.jetbrains.annotations.NotNull Object result) {}
+        });
+        PlatformTestUtil.dispatchAllInvocationEventsInIdeEventQueue();
+
+        assertEquals("codex --startup", AgentProfiles.getInstance().defaultProfile().command);
+        boolean appScoped = com.intellij.openapi.options.Configurable.APPLICATION_CONFIGURABLE.getExtensionList()
+                .stream().anyMatch(ep -> "SnakeOrCamel.AgentTerminal".equals(ep.id));
+        boolean projectScoped = com.intellij.openapi.options.Configurable.PROJECT_CONFIGURABLE.getExtensions(getProject())
+                .stream().anyMatch(ep -> "SnakeOrCamel.AgentTerminal".equals(ep.id));
+        assertTrue(appScoped);
+        assertFalse(projectScoped);
+    }
     public void testSelectionEndingAtNextLineStartExcludesThatLine() {
         myFixture.configureByText(PlainTextFileType.INSTANCE, "one\ntwo\nthree\n");
         var editor = myFixture.getEditor();

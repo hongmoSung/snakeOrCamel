@@ -4,7 +4,6 @@ import com.intellij.ide.plugins.PluginManagerCore;
 import com.intellij.openapi.extensions.PluginId;
 import com.intellij.openapi.options.SearchableConfigurable;
 import com.intellij.openapi.options.ConfigurationException;
-import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.Messages;
 import com.intellij.ui.components.JBLabel;
 import java.util.List;
@@ -13,7 +12,6 @@ import javax.swing.*;
 import java.awt.*;
 
 public final class AgentConfigurable implements SearchableConfigurable {
-    private final Project project;
     private DefaultListModel<AgentProfile> profiles;
     private JList<AgentProfile> profileList;
     private JComboBox<AgentProfile> defaultProfile;
@@ -22,7 +20,6 @@ public final class AgentConfigurable implements SearchableConfigurable {
     private boolean initialEnabled;
     private JCheckBox enabled;
     private JBLabel status;
-    public AgentConfigurable(Project project) { this.project = project; }
     private JPanel panel;
     @Override public @NotNull String getId() { return "SnakeOrCamel.AgentTerminal"; }
     @Override public String getDisplayName() { return "Agent Terminal"; }
@@ -106,7 +103,7 @@ public final class AgentConfigurable implements SearchableConfigurable {
             profile.name = name.getText().trim(); profile.kind = (AgentProfile.Kind) kind.getSelectedItem();
             profile.command = command.getText(); profile.directory = directory.getText().trim(); profile.readyPattern = pattern.getText();
             try { profile.validate(); return profile; }
-            catch (IllegalArgumentException ex) { Messages.showErrorDialog(project, ex.getMessage(), "Agent Profile"); }
+            catch (IllegalArgumentException ex) { Messages.showErrorDialog(panel, ex.getMessage(), "Agent Profile"); }
         }
         return null;
     }
@@ -131,7 +128,7 @@ public final class AgentConfigurable implements SearchableConfigurable {
     @Override public void apply() throws ConfigurationException {
         try { for (AgentProfile profile : editedProfiles()) profile.validate(); }
         catch (IllegalArgumentException ex) { throw new ConfigurationException(ex.getMessage()); }
-        if (profilesModified()) AgentProfiles.getInstance(project).saveProfiles(editedProfiles(), selectedDefault());
+        if (profilesModified()) AgentProfiles.getInstance().saveProfiles(editedProfiles(), selectedDefault());
         if (enabled.isSelected() != initialEnabled) AgentKeymap.getInstance().applyEnabled(enabled.isSelected());
         reset();
     }
@@ -140,7 +137,7 @@ public final class AgentConfigurable implements SearchableConfigurable {
         initialEnabled = AgentSettings.getInstance().isEnabled();
         enabled.setSelected(initialEnabled);
         status.setText(AgentKeymap.getInstance().status());
-        AgentProfiles shared = AgentProfiles.getInstance(project);
+        AgentProfiles shared = AgentProfiles.getInstance();
         initialProfiles = shared.profiles();
         initialDefault = shared.getState().defaultId;
         profiles.clear(); initialProfiles.forEach(profiles::addElement);

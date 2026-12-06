@@ -70,7 +70,7 @@ Convert between naming conventions, format JSON, and add file or line references
         <projectService serviceImplementation="io.snakeorcamel.agentterminal.LegacyAgentProfiles"/>
         <projectService serviceImplementation="io.snakeorcamel.agentterminal.AgentSessions"/>
         <notificationGroup id="SnakeOrCamel Agent Terminal" displayType="BALLOON"/>
-        <projectConfigurable parentId="SnakeOrCamel" id="SnakeOrCamel.AgentTerminal" displayName="Agent Terminal"
+        <applicationConfigurable parentId="SnakeOrCamel" id="SnakeOrCamel.AgentTerminal" displayName="Agent Terminal"
                                  instance="io.snakeorcamel.agentterminal.AgentConfigurable"/>
         <toolWindow
             id="JSON Prettier"
