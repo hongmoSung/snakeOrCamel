@@ -6,6 +6,7 @@ import com.intellij.openapi.actionSystem.AnActionEvent;
 import com.intellij.openapi.actionSystem.CommonDataKeys;
 import com.intellij.openapi.command.WriteCommandAction;
 import com.intellij.openapi.editor.Caret;
+import com.intellij.openapi.editor.Document;
 import com.intellij.openapi.editor.Editor;
 import com.intellij.openapi.project.Project;
 import org.jetbrains.annotations.NotNull;
@@ -22,15 +23,21 @@ public class CaseConvertAction extends AnAction {
     @Override
     public void update(@NotNull AnActionEvent e) {
         Editor editor = e.getData(CommonDataKeys.EDITOR);
-        boolean enabled = editor != null && editor.getCaretModel().getAllCarets().stream()
-                .anyMatch(Caret::hasSelection);
+        boolean enabled = editor != null
+                && !editor.isViewer()
+                && editor.getDocument().isWritable()
+                && hasEditableSelection(editor);
         e.getPresentation().setEnabledAndVisible(enabled);
     }
 
     @Override
     public void actionPerformed(@NotNull AnActionEvent e) {
         Editor editor = e.getData(CommonDataKeys.EDITOR);
-        if (editor == null) {
+        if (editor == null || editor.isViewer()) {
+            return;
+        }
+        Document document = editor.getDocument();
+        if (!document.isWritable()) {
             return;
         }
         Project project = e.getData(CommonDataKeys.PROJECT);
@@ -42,10 +49,26 @@ public class CaseConvertAction extends AnAction {
                 if (selected == null || selected.isBlank()) {
                     continue;
                 }
+                int start = caret.getSelectionStart();
+                int end = caret.getSelectionEnd();
+                if (document.getRangeGuard(start, end) != null) {
+                    continue;
+                }
                 String converted = convert(selected);
-                editor.getDocument().replaceString(caret.getSelectionStart(), caret.getSelectionEnd(), converted);
+                document.replaceString(start, end, converted);
             }
         });
+    }
+
+    private static boolean hasEditableSelection(Editor editor) {
+        Document document = editor.getDocument();
+        for (Caret caret : editor.getCaretModel().getAllCarets()) {
+            if (caret.hasSelection()
+                    && document.getRangeGuard(caret.getSelectionStart(), caret.getSelectionEnd()) == null) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static String convert(String text) {

@@ -3,11 +3,15 @@ package io.snakeorcamel.caseconvert;
 import com.intellij.openapi.actionSystem.ActionManager;
 import com.intellij.openapi.actionSystem.AnAction;
 import com.intellij.openapi.actionSystem.AnActionEvent;
+import com.intellij.openapi.actionSystem.CommonDataKeys;
 import com.intellij.openapi.actionSystem.IdeActions;
 import com.intellij.openapi.actionSystem.KeyboardShortcut;
 import com.intellij.openapi.actionSystem.Presentation;
 import com.intellij.openapi.actionSystem.Shortcut;
 import com.intellij.openapi.actionSystem.impl.SimpleDataContext;
+import com.intellij.openapi.editor.Document;
+import com.intellij.openapi.editor.Editor;
+import com.intellij.openapi.editor.EditorFactory;
 import com.intellij.openapi.fileTypes.PlainTextFileType;
 import com.intellij.openapi.keymap.Keymap;
 import com.intellij.openapi.keymap.KeymapManager;
@@ -133,6 +137,76 @@ public class CaseConvertActionTest extends BasePlatformTestCase {
         assertShortcuts(manager.getKeymap(KeymapManager.DEFAULT_IDEA_KEYMAP), defaultShortcut);
         assertShortcuts(manager.getKeymap(KeymapManager.MAC_OS_X_KEYMAP), macShortcut);
         assertShortcuts(manager.getKeymap(KeymapManager.MAC_OS_X_10_5_PLUS_KEYMAP), macShortcut);
+    }
+
+    public void testDisablesAndSkipsReadOnlyDocument() {
+        configure("<selection><caret>my_variable_name</selection>");
+        Document document = myFixture.getEditor().getDocument();
+        document.setReadOnly(true);
+        try {
+            AnAction action = action();
+            AnActionEvent event = TestActionEvent.createTestEvent(action, SimpleDataContext.builder()
+                    .add(CommonDataKeys.EDITOR, myFixture.getEditor())
+                    .add(CommonDataKeys.PROJECT, getProject())
+                    .build());
+
+            action.update(event);
+            assertFalse(event.getPresentation().isEnabled());
+            assertFalse(event.getPresentation().isVisible());
+
+            action.actionPerformed(event);
+            assertText("my_variable_name");
+        } finally {
+            document.setReadOnly(false);
+        }
+    }
+
+    public void testDisablesAndSkipsViewerEditor() {
+        Document document = EditorFactory.getInstance().createDocument("my_variable_name");
+        Editor viewer = EditorFactory.getInstance().createViewer(document, getProject());
+        try {
+            viewer.getSelectionModel().setSelection(0, document.getTextLength());
+            AnAction action = action();
+            AnActionEvent event = TestActionEvent.createTestEvent(action, SimpleDataContext.builder()
+                    .add(CommonDataKeys.EDITOR, viewer)
+                    .add(CommonDataKeys.PROJECT, getProject())
+                    .build());
+
+            action.update(event);
+            assertFalse(event.getPresentation().isEnabled());
+            assertFalse(event.getPresentation().isVisible());
+
+            action.actionPerformed(event);
+            assertEquals("my_variable_name", document.getText());
+        } finally {
+            EditorFactory.getInstance().releaseEditor(viewer);
+        }
+    }
+
+    public void testSkipsGuardedBlockSelectionAndConvertsUnlockedSelection() {
+        configure("<selection><caret>first_name</selection> + <selection><caret>second_name</selection>");
+        Document document = myFixture.getEditor().getDocument();
+        var guard = document.createGuardedBlock(0, "first_name".length());
+        try {
+            convert();
+            assertText("first_name + secondName");
+        } finally {
+            document.removeGuardedBlock(guard);
+        }
+    }
+
+    public void testDisablesActionWhenOnlySelectionIsGuarded() {
+        configure("<selection><caret>first_name</selection>");
+        Document document = myFixture.getEditor().getDocument();
+        var guard = document.createGuardedBlock(0, "first_name".length());
+        try {
+            Presentation presentation = myFixture.testAction(action());
+            assertFalse(presentation.isEnabled());
+            assertFalse(presentation.isVisible());
+            assertText("first_name");
+        } finally {
+            document.removeGuardedBlock(guard);
+        }
     }
 
     private static void assertShortcuts(Keymap keymap, Shortcut expected) {
