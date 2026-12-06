@@ -5,6 +5,7 @@ import org.jetbrains.intellij.platform.gradle.tasks.VerifyPluginTask
 plugins {
     id("java")
     id("org.jetbrains.intellij.platform") version "2.20.1"
+    id("com.diffplug.spotless") version "8.12.0"
 }
 
 group = "io.snakeOrCamel"
@@ -13,6 +14,17 @@ version = "1.2.6"
 java {
     toolchain {
         languageVersion.set(JavaLanguageVersion.of(25))
+    }
+}
+
+spotless {
+    java {
+        target("src/**/*.java")
+        palantirJavaFormat("2.103.0").style("PALANTIR")
+        removeUnusedImports()
+        formatAnnotations()
+        trimTrailingWhitespace()
+        endWithNewline()
     }
 }
 

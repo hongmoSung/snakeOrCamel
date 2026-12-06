@@ -31,6 +31,10 @@ Use JDK 25 as `JAVA_HOME`. Source, standard APIs, bytecode, and tests all target
 # Run utility and IntelliJ platform fixture tests
 ./gradlew test
 
+# Check / apply Palantir Java Format via Spotless
+./gradlew spotlessCheck
+./gradlew spotlessApply
+
 # Sign plugin for distribution (requires env vars: CERTIFICATE_CHAIN, PRIVATE_KEY, PRIVATE_KEY_PASSWORD)
 ./gradlew signPlugin
 
@@ -68,7 +72,7 @@ Plugin configuration: `src/main/resources/META-INF/plugin.xml` (+ `META-INF/snak
 ## Tech Stack
 
 - Build, compilation (`-Xlint:deprecation`), and tests: JDK 25 (class major version 69)
-- Gradle 9.9.2 with IntelliJ Platform Gradle Plugin 2.20.1
+- Gradle 9.9.2 with IntelliJ Platform Gradle Plugin 2.20.1 and Spotless 8.12.0 (`palantir-java-format` 2.103.0)
 - Compile, sandbox, and fixture-test IDE is IntelliJ IDEA 2026.2.4 (`sinceBuild` 262.11879.100, no `untilBuild`). Additional binary verification covers IDEA 2026.2.5 and 2026.3.
 - `test` runs unit (JUnit 5) and IntelliJ platform fixture tests across `caseconvert`, `jsonprettier`, and `agentterminal`.
 - Explicit Gson dependency (`com.google.code.gson:gson`) for JSON processing
