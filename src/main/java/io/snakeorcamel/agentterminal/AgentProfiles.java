@@ -11,7 +11,9 @@ public final class AgentProfiles implements PersistentStateComponent<AgentProfil
     public static final class State {
         public List<AgentProfile> profiles = new ArrayList<>(List.of(
                 new AgentProfile("Claude", AgentProfile.Kind.Claude, "claude"),
-                new AgentProfile("Codex", AgentProfile.Kind.Codex, "codex")));
+                new AgentProfile("Codex", AgentProfile.Kind.Codex, "codex"),
+                new AgentProfile("Antigravity", AgentProfile.Kind.Antigravity, "agy"),
+                new AgentProfile("Junie", AgentProfile.Kind.Junie, "junie")));
         public String defaultId = "";
         public boolean configured;
     }

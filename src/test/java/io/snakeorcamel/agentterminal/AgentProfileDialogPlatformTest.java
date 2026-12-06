@@ -56,4 +56,33 @@ public class AgentProfileDialogPlatformTest extends BasePlatformTestCase {
             assertNotSame(original, editor.editedProfile());
         } finally { Disposer.dispose(editor.getDisposable()); }
     }
+
+    public void testProfileEditorDialogPrefillsDefaultsForAntigravityAndJunieWithoutOverwritingCustomValues() {
+        var fresh = new AgentConfigurable.ProfileEditorDialog(new AgentProfile());
+        try {
+            fresh.selectKind(AgentProfile.Kind.Antigravity);
+            AgentProfile antigravity = fresh.editedProfile();
+            assertEquals("Antigravity", antigravity.name);
+            assertEquals(AgentProfile.Kind.Antigravity, antigravity.kind);
+            assertEquals("agy", antigravity.command);
+            assertNull(fresh.doValidate());
+
+            fresh.selectKind(AgentProfile.Kind.Junie);
+            AgentProfile junie = fresh.editedProfile();
+            assertEquals("Junie", junie.name);
+            assertEquals(AgentProfile.Kind.Junie, junie.kind);
+            assertEquals("junie", junie.command);
+            assertNull(fresh.doValidate());
+        } finally { Disposer.dispose(fresh.getDisposable()); }
+
+        var customized = new AgentConfigurable.ProfileEditorDialog(
+                new AgentProfile("My Agent", AgentProfile.Kind.Codex, "codex --resume"));
+        try {
+            customized.selectKind(AgentProfile.Kind.Antigravity);
+            AgentProfile edited = customized.editedProfile();
+            assertEquals("My Agent", edited.name);
+            assertEquals("codex --resume", edited.command);
+            assertEquals(AgentProfile.Kind.Antigravity, edited.kind);
+        } finally { Disposer.dispose(customized.getDisposable()); }
+    }
 }

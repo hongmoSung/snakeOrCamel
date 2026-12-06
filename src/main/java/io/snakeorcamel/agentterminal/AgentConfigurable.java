@@ -46,7 +46,8 @@ public final class AgentConfigurable implements SearchableConfigurable {
                 + "Startup confirmation does not detect login or permission prompts.</html>"));
         top.add(Box.createVerticalStrut(12)); top.add(enabled);
         for (String[] plugin : new String[][]{{"Terminal", "org.jetbrains.plugins.terminal"},
-                {"Claude Code", "com.anthropic.code.plugin"}, {"Codex CLI", "com.github.codexjb"}}) {
+                {"Claude Code", "com.anthropic.code.plugin"}, {"Codex CLI", "com.github.codexjb"},
+                {"Junie", "org.jetbrains.junie"}}) {
             top.add(new JLabel(plugin[0] + ": " + pluginStatus(plugin[1])));
         }
         status = new JBLabel(AgentKeymap.getInstance().status()).setAllowAutoWrapping(true).setCopyable(true);
@@ -127,6 +128,7 @@ public final class AgentConfigurable implements SearchableConfigurable {
             this.kind.setSelectedItem(this.profile.kind);
             this.command = new JTextField(this.profile.command, 32);
             this.directory = new JTextField(this.profile.directory, 32);
+            this.kind.addActionListener(e -> applyKindDefaults());
             setTitle("Agent Profile");
             init();
         }
@@ -139,8 +141,20 @@ public final class AgentConfigurable implements SearchableConfigurable {
             this.kind.setSelectedItem(this.profile.kind);
             this.command = new JTextField(this.profile.command, 32);
             this.directory = new JTextField(this.profile.directory, 32);
+            this.kind.addActionListener(e -> applyKindDefaults());
             setTitle("Agent Profile");
             init();
+        }
+
+        private void applyKindDefaults() {
+            AgentProfile.Kind selected = (AgentProfile.Kind) kind.getSelectedItem();
+            if (selected == null || selected == AgentProfile.Kind.Custom) return;
+            if (AgentProfile.Kind.isDefaultName(name.getText())) name.setText(selected.defaultName());
+            if (AgentProfile.Kind.isDefaultCommand(command.getText())) command.setText(selected.defaultCommand());
+        }
+
+        void selectKind(AgentProfile.Kind selected) {
+            kind.setSelectedItem(selected);
         }
 
         @Override protected JComponent createCenterPanel() {

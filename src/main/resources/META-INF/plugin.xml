@@ -32,7 +32,7 @@ Convert between naming conventions, format JSON, and add file or line references
 </ul>
 
 <h3>AI Agent Terminal</h3>
-<p>Run Claude Code, Codex CLI, or a custom agent in a dedicated IDE terminal tab. Insert a reference to the current file or selected lines, such as <code>@src/App.java#L12-L18</code>, into the prompt you're writing. Press Enter when you're ready to send it.</p>
+<p>Run Claude Code, Codex CLI, Antigravity (<code>agy</code>), Junie, or a custom agent in a dedicated IDE terminal tab. Insert a reference to the current file or selected lines, such as <code>@src/App.java#L12-L18</code>, into the prompt you're writing. Press Enter when you're ready to send it.</p>
 
 <h3>Usage</h3>
 <ul>

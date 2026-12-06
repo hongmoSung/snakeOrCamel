@@ -4,7 +4,40 @@ import java.util.Objects;
 import java.util.UUID;
 
 public final class AgentProfile {
-    public enum Kind { Claude, Codex, Custom }
+    public enum Kind {
+        Claude("Claude", "claude"),
+        Codex("Codex", "codex"),
+        Antigravity("Antigravity", "agy"),
+        Junie("Junie", "junie"),
+        Custom("", "");
+
+        private final String defaultName;
+        private final String defaultCommand;
+
+        Kind(String defaultName, String defaultCommand) {
+            this.defaultName = defaultName;
+            this.defaultCommand = defaultCommand;
+        }
+
+        public String defaultName() { return defaultName; }
+        public String defaultCommand() { return defaultCommand; }
+
+        static boolean isDefaultName(String value) {
+            if (value == null || value.isBlank()) return true;
+            for (Kind kind : values()) {
+                if (!kind.defaultName.isEmpty() && kind.defaultName.equals(value.trim())) return true;
+            }
+            return false;
+        }
+
+        static boolean isDefaultCommand(String value) {
+            if (value == null || value.isBlank()) return true;
+            for (Kind kind : values()) {
+                if (!kind.defaultCommand.isEmpty() && kind.defaultCommand.equals(value.trim())) return true;
+            }
+            return false;
+        }
+    }
     public String id = UUID.randomUUID().toString();
     public String name = "";
     public Kind kind = Kind.Custom;

@@ -17,7 +17,7 @@
   - Format and validate JSON, display top-level array item counts, expand/collapse folds, and copy formatted output with one click
 
 - **Agent Terminal (opt-in)**:
-  - Share Claude, Codex, or Custom launch profiles and the default agent across projects in the same IDE.
+  - Share Claude, Codex, Antigravity (`agy`), Junie, or Custom launch profiles and the default agent across projects in the same IDE.
   - Insert file or selected-line references into the **dedicated default-agent Terminal tab**, preserving the question without pressing Enter.
   - Disabled by default. Enable under **Settings → Tools → SnakeOrCamel → Agent Terminal** after reviewing shortcut conflicts and behavior.
   - Use **Tools → SnakeOrCamel → Run Agent…** or the editor reference action. The reference shortcut is `⌥⌘K` on macOS / `Ctrl+Alt+K` on Windows and Linux when no existing assignment conflicts.

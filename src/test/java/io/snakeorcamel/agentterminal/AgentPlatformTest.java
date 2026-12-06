@@ -26,7 +26,11 @@ public class AgentPlatformTest extends BasePlatformTestCase {
     }
     public void testDefaultsAreOffAndProfilesDoNotEnableIntegration() {
         assertFalse(new AgentSettings().isEnabled());
-        assertEquals(2, new AgentProfiles().profiles().size());
+        var defaults = new AgentProfiles().profiles();
+        assertEquals(4, defaults.size());
+        assertEquals(List.of("claude", "codex", "agy", "junie"), defaults.stream().map(p -> p.command).toList());
+        assertEquals(List.of(AgentProfile.Kind.Claude, AgentProfile.Kind.Codex,
+                AgentProfile.Kind.Antigravity, AgentProfile.Kind.Junie), defaults.stream().map(p -> p.kind).toList());
         assertNull(new AgentProfiles().defaultProfile());
     }
     public void testProfileValidationHandlesNullFieldsWithoutNpe() {
@@ -55,7 +59,7 @@ public class AgentPlatformTest extends BasePlatformTestCase {
         assertSame(AgentProfiles.getInstance(), shared);
         assertFalse(shared.getState().configured);
         var previous = new AgentProfiles.State();
-        var codex = previous.profiles.getLast();
+        var codex = previous.profiles.get(1);
         codex.command = "codex --resume";
         previous.defaultId = codex.id;
         legacy.loadState(previous);
@@ -69,7 +73,7 @@ public class AgentPlatformTest extends BasePlatformTestCase {
     public void testStartupImportsLegacyProfilesAndConfigurableIsApplicationScoped() {
         var legacy = new LegacyAgentProfiles();
         var previous = new AgentProfiles.State();
-        var codex = previous.profiles.getLast();
+        var codex = previous.profiles.get(1);
         codex.command = "codex --startup";
         previous.defaultId = codex.id;
         legacy.loadState(previous);
@@ -412,7 +416,7 @@ public class AgentPlatformTest extends BasePlatformTestCase {
             waitFor("kind launch", () -> owned.executions == 1); advance(3);
             waitFor("kind insert", () -> owned.sends == 1); assertEquals(next.command, owned.command);
         }
-        assertEquals(3, terminal.created.size()); assertEquals(0, terminal.general.executions);
+        assertEquals(AgentProfile.Kind.values().length, terminal.created.size()); assertEquals(0, terminal.general.executions);
     }
     public void testEditedProfileQueuesNewConfigurationBehindOriginalStartup() throws Exception {
         var terminal = setupTerminal(); openDiskFile("one\ntwo\n"); terminal.delayShow = true;

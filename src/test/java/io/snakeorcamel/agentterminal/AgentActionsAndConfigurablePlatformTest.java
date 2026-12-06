@@ -133,21 +133,21 @@ public class AgentActionsAndConfigurablePlatformTest extends BasePlatformTestCas
                     .filter(JButton.class::isInstance).map(JButton.class::cast)
                     .filter(b -> "Delete".equals(b.getText())).findFirst().orElseThrow();
 
-            assertEquals(2, profileList.getModel().getSize());
+            assertEquals(4, profileList.getModel().getSize());
             enabled.setSelected(true);
             profileList.setSelectedIndex(0);
             deleteButton.doClick(0);
-            assertEquals(1, profileList.getModel().getSize());
-            AgentProfile remaining = (AgentProfile) profileList.getModel().getElementAt(0);
-            defaultCombo.setSelectedItem(remaining);
+            assertEquals(3, profileList.getModel().getSize());
+            AgentProfile selected = (AgentProfile) profileList.getModel().getElementAt(1);
+            defaultCombo.setSelectedItem(selected);
 
             assertTrue(configurable.isModified());
             configurable.apply();
 
             assertFalse(configurable.isModified());
             assertTrue(AgentSettings.getInstance().isEnabled());
-            assertEquals(List.of(remaining), AgentProfiles.getInstance().profiles());
-            assertEquals(remaining, AgentProfiles.getInstance().defaultProfile());
+            assertEquals(3, AgentProfiles.getInstance().profiles().size());
+            assertEquals(selected, AgentProfiles.getInstance().defaultProfile());
             assertTrue(List.of(KeymapManager.getInstance().getActiveKeymap()
                     .getShortcuts(AgentSettings.INSERT_ACTION)).contains(AgentKeymap.shortcut()));
 
