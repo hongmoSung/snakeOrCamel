@@ -40,16 +40,30 @@ public final class ConvertUtil {
         }
 
         StringBuilder result = new StringBuilder(text.length() + 8);
+        boolean pendingSeparator = false;
         for (int i = 0; i < text.length(); i++) {
             char cur = text.charAt(i);
 
             if (cur == '-') {
-                appendSeparator(result);
+                if (result.length() > 0) {
+                    pendingSeparator = true;
+                }
                 continue;
             }
 
+            if (cur == '_') {
+                pendingSeparator = false;
+                result.append('_');
+                continue;
+            }
+
+            if (pendingSeparator) {
+                appendSeparator(result);
+                pendingSeparator = false;
+            }
+
             if (Character.isUpperCase(cur)) {
-                if (needsSeparatorBefore(text, i, result)) {
+                if (needsSeparatorBefore(text, i)) {
                     appendSeparator(result);
                 }
                 result.append(Character.toLowerCase(cur));
@@ -60,7 +74,7 @@ public final class ConvertUtil {
         return result.toString();
     }
 
-    private static boolean needsSeparatorBefore(String text, int i, StringBuilder result) {
+    private static boolean needsSeparatorBefore(String text, int i) {
         if (i == 0) {
             return false;
         }

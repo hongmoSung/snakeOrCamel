@@ -134,10 +134,20 @@ class ConvertUtilTest {
         @ParameterizedTest
         @CsvSource({
                 "my-var-name,        my_var_name",
-                "foo-bar,            foo_bar"
+                "foo-bar,            foo_bar",
+                "-foo-bar-,          foo_bar",
+                "foo--bar,           foo_bar",
+                "foo-_bar,           foo_bar",
+                "foo-Bar,            foo_bar"
         })
         void converts_kebab_input_to_snake_case(String input, String expected) {
             assertEquals(expected, ConvertUtil.toSnakeCase(input));
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"-", "---"})
+        void returns_empty_for_hyphen_only_input(String input) {
+            assertEquals("", ConvertUtil.toSnakeCase(input));
         }
 
         @ParameterizedTest
