@@ -117,6 +117,16 @@ public class AgentPlatformTest extends BasePlatformTestCase {
             assertTrue(reference.format(null).endsWith("#L2-L3"));
         }
     }
+    public void testEditorReferenceRejectsDeletedSelectionRange() throws Exception {
+        openDiskFile("one\ntwo\nthree\n");
+        var editor = myFixture.getEditor();
+        editor.getSelectionModel().setSelection(4, 7);
+        try (var reference = new EditorReference(editor)) {
+            WriteCommandAction.runWriteCommandAction(getProject(), () -> editor.getDocument().deleteString(4, 7));
+            assertThrows(IllegalArgumentException.class, "selected range changed or was deleted",
+                    () -> reference.format(null));
+        }
+    }
     private final java.util.concurrent.atomic.AtomicLong now = new java.util.concurrent.atomic.AtomicLong(1);
     private AgentSessions sessions;
     private AgentProfile profile;
@@ -462,11 +472,20 @@ public class AgentPlatformTest extends BasePlatformTestCase {
     public void testDeletedReferenceDoesNotDiscardRunningTabOwnership() throws Exception {
         var terminal = setupTerminal(); openDiskFile("reference"); var owned = launch(terminal);
         var blocked = new java.util.concurrent.CountDownLatch(1); owned.blockedProbe = blocked;
+        var notifications = new ArrayList<String>();
+        getProject().getMessageBus().connect(getTestRootDisposable())
+                .subscribe(com.intellij.notification.Notifications.TOPIC, new com.intellij.notification.Notifications() {
+                    @Override public void notify(@org.jetbrains.annotations.NotNull com.intellij.notification.Notification notification) {
+                        notifications.add(notification.getContent());
+                    }
+                });
         try {
             int probes = owned.probes.get(); sessions.insert(myFixture.getEditor());
             waitFor("reference captured", () -> owned.probes.get() > probes);
             Files.deleteIfExists(Path.of(myFixture.getFile().getVirtualFile().getPath())); blocked.countDown();
             waitFor("validation failure", () -> terminal.watchers.isEmpty()); assertEquals(0, owned.sends);
+            assertTrue("Expected specific file deletion message, got: " + notifications,
+                    notifications.stream().anyMatch(m -> m.contains("no longer exists on disk")));
             owned.blockedProbe = null; openDiskFile("another file"); sessions.insert(myFixture.getEditor());
             waitFor("reuse after validation error", () -> owned.sends == 1);
             assertEquals(1, terminal.created.size()); assertEquals(1, owned.executions);
