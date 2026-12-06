@@ -1,13 +1,20 @@
 package io.snakeorcamel.agentterminal;
 
+import com.intellij.ide.DataManager;
 import com.intellij.ide.plugins.PluginManagerCore;
 import com.intellij.openapi.extensions.PluginId;
-import com.intellij.openapi.options.SearchableConfigurable;
 import com.intellij.openapi.options.ConfigurationException;
-import com.intellij.openapi.ui.Messages;
+import com.intellij.openapi.options.SearchableConfigurable;
+import com.intellij.openapi.options.ShowSettingsUtil;
+import com.intellij.openapi.options.ex.Settings;
+import com.intellij.openapi.project.Project;
+import com.intellij.openapi.ui.ComboBox;
+import com.intellij.openapi.ui.DialogWrapper;
+import com.intellij.openapi.ui.ValidationInfo;
 import com.intellij.ui.components.JBLabel;
 import java.util.List;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import javax.swing.*;
 import java.awt.*;
 
@@ -45,7 +52,7 @@ public final class AgentConfigurable implements SearchableConfigurable {
         status = new JBLabel(AgentKeymap.getInstance().status()).setAllowAutoWrapping(true).setCopyable(true);
         top.add(status);
         JButton keymap = new JButton("Open Keymap Settings…");
-        keymap.addActionListener(e -> com.intellij.openapi.options.ShowSettingsUtil.getInstance().showSettingsDialog(null, "Keymap"));
+        keymap.addActionListener(e -> openKeymapSettings());
         top.add(keymap);
         // BoxLayout combines each child's cross-axis alignment. A centered status component otherwise
         // pushes the left-aligned labels and checkbox towards the middle of a wide settings page.
@@ -88,22 +95,85 @@ public final class AgentConfigurable implements SearchableConfigurable {
         area.add(buttons, BorderLayout.SOUTH);
         return area;
     }
-    private AgentProfile editProfile(AgentProfile profile) {
-        JTextField name = new JTextField(profile.name, 32);
-        JComboBox<AgentProfile.Kind> kind = new JComboBox<>(AgentProfile.Kind.values()); kind.setSelectedItem(profile.kind);
-        JTextField command = new JTextField(profile.command, 32);
-        JTextField directory = new JTextField(profile.directory, 32);
-        JPanel form = new JPanel(new GridLayout(0, 2, 8, 8));
-        form.add(new JLabel("Name")); form.add(name); form.add(new JLabel("Kind")); form.add(kind);
-        form.add(new JLabel("Shell command (executed verbatim)")); form.add(command);
-        form.add(new JLabel("Working directory (blank = project root)")); form.add(directory);
-        while (JOptionPane.showConfirmDialog(panel, form, "Agent Profile", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) == JOptionPane.OK_OPTION) {
-            profile.name = name.getText().trim(); profile.kind = (AgentProfile.Kind) kind.getSelectedItem();
-            profile.command = command.getText(); profile.directory = directory.getText().trim();
-            try { profile.validate(); return profile; }
-            catch (IllegalArgumentException ex) { Messages.showErrorDialog(panel, ex.getMessage(), "Agent Profile"); }
+    private void openKeymapSettings() {
+        Settings settings = panel == null ? null
+                : Settings.KEY.getData(DataManager.getInstance().getDataContext(panel));
+        if (settings != null) {
+            var target = settings.find("preferences.keymap");
+            if (target != null) {
+                settings.select(target);
+                return;
+            }
         }
-        return null;
+        ShowSettingsUtil.getInstance().showSettingsDialog(null, "Keymap");
+    }
+    private AgentProfile editProfile(AgentProfile profile) {
+        var dialog = panel == null ? new ProfileEditorDialog(profile) : new ProfileEditorDialog(panel, profile);
+        return dialog.showAndGet() ? dialog.editedProfile() : null;
+    }
+
+    static final class ProfileEditorDialog extends DialogWrapper {
+        private final AgentProfile profile;
+        private final JTextField name;
+        private final ComboBox<AgentProfile.Kind> kind;
+        private final JTextField command;
+        private final JTextField directory;
+
+        ProfileEditorDialog(@NotNull Component parent, AgentProfile profile) {
+            super(parent, true);
+            this.profile = profile.copy();
+            this.name = new JTextField(this.profile.name, 32);
+            this.kind = new ComboBox<>(AgentProfile.Kind.values());
+            this.kind.setSelectedItem(this.profile.kind);
+            this.command = new JTextField(this.profile.command, 32);
+            this.directory = new JTextField(this.profile.directory, 32);
+            setTitle("Agent Profile");
+            init();
+        }
+
+        ProfileEditorDialog(AgentProfile profile) {
+            super((Project) null, true);
+            this.profile = profile.copy();
+            this.name = new JTextField(this.profile.name, 32);
+            this.kind = new ComboBox<>(AgentProfile.Kind.values());
+            this.kind.setSelectedItem(this.profile.kind);
+            this.command = new JTextField(this.profile.command, 32);
+            this.directory = new JTextField(this.profile.directory, 32);
+            setTitle("Agent Profile");
+            init();
+        }
+
+        @Override protected JComponent createCenterPanel() {
+            JPanel form = new JPanel(new GridLayout(0, 2, 8, 8));
+            form.add(new JLabel("Name")); form.add(name);
+            form.add(new JLabel("Kind")); form.add(kind);
+            form.add(new JLabel("Shell command (executed verbatim)")); form.add(command);
+            form.add(new JLabel("Working directory (blank = project root)")); form.add(directory);
+            return form;
+        }
+
+        @Override public JComponent getPreferredFocusedComponent() { return name; }
+
+        @Override protected @Nullable ValidationInfo doValidate() {
+            AgentProfile candidate = editedProfile();
+            try {
+                candidate.validate();
+                return null;
+            } catch (IllegalArgumentException ex) {
+                JComponent focus = candidate.name.isBlank() || AgentProfile.hasControl(candidate.name) ? name
+                        : candidate.command.isBlank() || AgentProfile.hasControl(candidate.command) ? command : directory;
+                return new ValidationInfo(ex.getMessage(), focus);
+            }
+        }
+
+        AgentProfile editedProfile() {
+            AgentProfile result = profile.copy();
+            result.name = name.getText().trim();
+            result.kind = (AgentProfile.Kind) kind.getSelectedItem();
+            result.command = command.getText();
+            result.directory = directory.getText().trim();
+            return result;
+        }
     }
     private List<AgentProfile> editedProfiles() { return java.util.Collections.list(profiles.elements()); }
     private String selectedDefault() {

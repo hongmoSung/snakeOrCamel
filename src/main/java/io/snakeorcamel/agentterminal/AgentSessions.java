@@ -105,7 +105,7 @@ public final class AgentSessions implements Disposable {
     private boolean request(AgentProfile profile, EditorReference reference) {
         profile.validate();
         Path path = directory(profile);
-        String key = reference == null ? null : reference.format(null, AgentProfile.Kind.Custom);
+        String key = reference == null ? null : reference.format(null);
         Work work = pending.stream().filter(w -> w.profile.id.equals(profile.id)
                 && w.profile.command.equals(profile.command) && w.directory.equals(path)).findFirst().orElse(null);
         if (work != null) {
@@ -165,6 +165,7 @@ public final class AgentSessions implements Disposable {
         work.target = target;
         work.watch = terminal().watch(target.session, () -> {
             // Adapter checks on the next EDT turn, after a split/reorder has reattached Content.
+            profileTabs.remove(target.profile.id, target);
             if (pending.contains(work)) finish(work, CHANGED);
         });
         diagnostic(target.session, "tab-acquired", target.session.connection().process(), null);
@@ -197,7 +198,10 @@ public final class AgentSessions implements Disposable {
         }), 200);
     }
     private boolean connected(Managed target) {
-        if (!target.session.exists()) return false;
+        if (!target.session.exists()) {
+            profileTabs.remove(target.profile.id, target);
+            return false;
+        }
         var connection = target.session.connection();
         if (target.connection == null) target.connection = connection.identity();
         if (connection.identity() != target.connection || !connection.connected() && target.connectedSeen) {
@@ -258,7 +262,7 @@ public final class AgentSessions implements Disposable {
             if (!enabled() || !pending.contains(work) || !connected(target)) { finish(work, CHANGED); return; }
             var fresh = target.session.connection();
             if (!fresh.connected() || fresh.process() != TerminalAccess.ProcessStatus.RUNNING) { await(work); return; }
-            String text = reference.format(target.session.directory(), work.profile.kind);
+            String text = reference.format(target.session.directory());
             // Release before sending. A partially transmitted reference is never retried automatically.
             work.references.remove(entry.getKey()); reference.close();
             try { target.session.insert(" " + text + " "); }
@@ -272,13 +276,16 @@ public final class AgentSessions implements Disposable {
     }
     private void fail(Work work, Throwable error) {
         diagnostic(work.target == null ? null : work.target.session, "request", TerminalAccess.ProcessStatus.UNKNOWN, error);
-        finish(work, "Terminal access or file validation failed. No further input will be sent.");
+        String message = error instanceof IllegalArgumentException && error.getMessage() != null && !error.getMessage().isBlank()
+                ? error.getMessage()
+                : "Terminal access or file validation failed. No further input will be sent.";
+        finish(work, message);
     }
     private void finish(Work work, String message) {
         if (!pending.remove(work)) return;
         closeWatch(work);
         work.references.values().forEach(EditorReference::close); work.references.clear();
-        if (message != null && enabled()) AgentNotifications.show(project, message, null, null);
+        if (message != null && enabled()) AgentNotifications.show(project, message);
         long epoch = generation;
         Work next = pending.stream().filter(w -> w.profile.id.equals(work.profile.id)).findFirst().orElse(null);
         if (next != null) later(() -> { if (active(next, epoch)) start(next); });
@@ -304,7 +311,7 @@ public final class AgentSessions implements Disposable {
         return directory;
     }
     private void report(Throwable ex) {
-        AgentNotifications.show(project, ex.getMessage() == null ? "Terminal access failed. No further input will be sent." : ex.getMessage(), null, null);
+        AgentNotifications.show(project, ex.getMessage() == null ? "Terminal access failed. No further input will be sent." : ex.getMessage());
     }
     public void cancelAll() {
         generation++;

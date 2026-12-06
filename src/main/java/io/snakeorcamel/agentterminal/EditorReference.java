@@ -28,7 +28,7 @@ public final class EditorReference implements AutoCloseable {
         manager.saveDocument(document);
         if (manager.isDocumentUnsaved(document)) throw new IllegalArgumentException("The file could not be saved; no reference was sent.");
     }
-    public String format(Path directory, AgentProfile.Kind kind) {
+    public String format(Path directory) {
         List<FileReferences.Lines> lines = new ArrayList<>();
         for (RangeMarker range : ranges) {
             if (!range.isValid() || range.getEndOffset() <= range.getStartOffset()) {
@@ -37,7 +37,7 @@ public final class EditorReference implements AutoCloseable {
             lines.add(new FileReferences.Lines(document.getLineNumber(range.getStartOffset()) + 1,
                     document.getLineNumber(range.getEndOffset() - 1) + 1));
         }
-        return FileReferences.format(Path.of(file.getPath()), directory, lines, kind);
+        return FileReferences.format(Path.of(file.getPath()), directory, lines);
     }
     @Override public void close() { ranges.forEach(RangeMarker::dispose); ranges.clear(); }
 }

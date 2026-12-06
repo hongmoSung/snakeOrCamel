@@ -23,7 +23,7 @@ public final class FileReferences {
         }
         return List.copyOf(result);
     }
-    public static String format(Path file, Path directory, List<Lines> selections, AgentProfile.Kind kind) {
+    public static String format(Path file, Path directory, List<Lines> selections) {
         Path absolute = file.toAbsolutePath().normalize();
         Path base = directory == null ? null : directory.toAbsolutePath().normalize();
         String path = (base != null && absolute.startsWith(base) ? base.relativize(absolute) : absolute).toString().replace('\\', '/');

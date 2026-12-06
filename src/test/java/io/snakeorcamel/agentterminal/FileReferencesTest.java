@@ -17,12 +17,12 @@ class FileReferencesTest {
                 new FileReferences.Lines(4,8), new FileReferences.Lines(2,5), new FileReferences.Lines(9,9))));
     }
     @Test void doesNotConfuseDirectoryPrefixesAndUsesAbsoluteForUnknownDirectory() {
-        assertEquals("@/work/project-other/a", FileReferences.format(Path.of("/work/project-other/a"),root,List.of(),AgentProfile.Kind.Codex));
-        assertEquals("@/work/project/a", FileReferences.format(root.resolve("a"),null,List.of(),AgentProfile.Kind.Claude));
+        assertEquals("@/work/project-other/a", FileReferences.format(Path.of("/work/project-other/a"),root,List.of()));
+        assertEquals("@/work/project/a", FileReferences.format(root.resolve("a"),null,List.of()));
     }
     @Test void keepsUnicodeAndQuotesWhitespaceInComposerSyntax() {
-        for (var kind : AgentProfile.Kind.values()) assertEquals("@\"한글 경로/예제.java\"#L2", FileReferences.format(root.resolve("한글 경로/예제.java"), root,
-                List.of(new FileReferences.Lines(2,2)),kind));
+        assertEquals("@\"한글 경로/예제.java\"#L2", FileReferences.format(root.resolve("한글 경로/예제.java"), root,
+                List.of(new FileReferences.Lines(2,2))));
     }
     @Test void rejectsControlCharactersRatherThanSendingTerminalKeys() {
         assertThrows(IllegalArgumentException.class, () -> format("a\nb",List.of()));
@@ -34,6 +34,6 @@ class FileReferencesTest {
         p.command = "codex\nwhoami"; assertThrows(IllegalArgumentException.class,p::validate);
     }
     private String format(String name, List<FileReferences.Lines> ranges) {
-        return FileReferences.format(root.resolve(name),root,ranges,AgentProfile.Kind.Codex);
+        return FileReferences.format(root.resolve(name),root,ranges);
     }
 }

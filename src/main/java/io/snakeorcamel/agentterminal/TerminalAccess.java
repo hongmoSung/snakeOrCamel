@@ -13,8 +13,6 @@ public interface TerminalAccess {
     interface Session {
         /** Connection and last process probe only: must not read terminal text. EDT only. */
         Connection connection();
-        /** True only while a session has not established its initial connection. */
-        default boolean starting() { return connection().identity() == null; }
         default String engine() { return getClass().getSimpleName(); }
         /** Read shell input only after an IDLE process probe. Uncertainty means false. */
         default boolean emptyShell() { return screen().emptyShell(); }

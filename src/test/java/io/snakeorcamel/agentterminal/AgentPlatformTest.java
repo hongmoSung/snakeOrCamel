@@ -45,7 +45,6 @@ public class AgentPlatformTest extends BasePlatformTestCase {
 
         profile.kind = AgentProfile.Kind.Claude;
         profile.directory = null;
-        profile.readyPattern = null;
         profile.validate();
         assertFalse(AgentProfile.hasControl(null));
     }
@@ -112,10 +111,10 @@ public class AgentPlatformTest extends BasePlatformTestCase {
         openDiskFile("one\ntwo\nthree\n");
         var editor = myFixture.getEditor(); editor.getSelectionModel().setSelection(0,8);
         try (var reference = new EditorReference(editor)) {
-            assertTrue(reference.format(null,AgentProfile.Kind.Codex).endsWith("#L1-L2"));
+            assertTrue(reference.format(null).endsWith("#L1-L2"));
             WriteCommandAction.runWriteCommandAction(getProject(),() -> editor.getDocument().insertString(0,"new\n"));
             reference.save();
-            assertTrue(reference.format(null,AgentProfile.Kind.Codex).endsWith("#L2-L3"));
+            assertTrue(reference.format(null).endsWith("#L2-L3"));
         }
     }
     private final java.util.concurrent.atomic.AtomicLong now = new java.util.concurrent.atomic.AtomicLong(1);

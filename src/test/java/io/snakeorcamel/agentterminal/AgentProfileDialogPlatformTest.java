@@ -41,4 +41,19 @@ public class AgentProfileDialogPlatformTest extends BasePlatformTestCase {
             assertFalse(dialog.isOKActionEnabled());
         } finally { Disposer.dispose(dialog.getDisposable()); }
     }
+
+    public void testProfileEditorDialogValidatesInlineAndReturnsEditedCopy() {
+        var empty = new AgentConfigurable.ProfileEditorDialog(new AgentProfile());
+        try {
+            assertNotNull(empty.doValidate());
+        } finally { Disposer.dispose(empty.getDisposable()); }
+
+        var original = new AgentProfile("Claude", AgentProfile.Kind.Claude, "claude");
+        var editor = new AgentConfigurable.ProfileEditorDialog(original);
+        try {
+            assertNull(editor.doValidate());
+            assertEquals(original, editor.editedProfile());
+            assertNotSame(original, editor.editedProfile());
+        } finally { Disposer.dispose(editor.getDisposable()); }
+    }
 }
