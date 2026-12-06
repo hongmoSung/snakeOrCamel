@@ -13,17 +13,25 @@ public final class JsonUtil {
             .disableHtmlEscaping()
             .create();
 
-    public static String prettify(String json) {
+    public record FormatResult(String formatted, int arrayCount) {
+    }
+
+    public static FormatResult format(String json) {
         if (json == null || json.trim().isEmpty()) {
-            return "";
+            return new FormatResult("", -1);
         }
 
         try {
             JsonElement jsonElement = JsonParser.parseString(json);
-            return GSON.toJson(jsonElement);
+            int arrayCount = jsonElement.isJsonArray() ? jsonElement.getAsJsonArray().size() : -1;
+            return new FormatResult(GSON.toJson(jsonElement), arrayCount);
         } catch (JsonParseException e) {
             throw new IllegalArgumentException("Invalid JSON: " + e.getMessage(), e);
         }
+    }
+
+    public static String prettify(String json) {
+        return format(json).formatted();
     }
 
     public static int getArrayCount(String json) {

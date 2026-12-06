@@ -170,8 +170,10 @@ public class JsonPrettierPanelPlatformTest extends BasePlatformTestCase {
         setText(input);
         click("Format");
         int[] folds = new int[1];
+        long[] stamp = new long[1];
         ApplicationManager.getApplication().invokeAndWait(() -> {
             folds[0] = editor.getFoldingModel().getAllFoldRegions().length;
+            stamp[0] = editor.getDocument().getModificationStamp();
             assertTrue(folds[0] > 0);
         });
         click("Format");
@@ -179,6 +181,7 @@ public class JsonPrettierPanelPlatformTest extends BasePlatformTestCase {
         ApplicationManager.getApplication().invokeAndWait(() -> {
             assertEquals(JsonUtil.prettify(input), editor.getDocument().getText());
             assertEquals(folds[0], editor.getFoldingModel().getAllFoldRegions().length);
+            assertEquals(stamp[0], editor.getDocument().getModificationStamp());
         });
     }
 

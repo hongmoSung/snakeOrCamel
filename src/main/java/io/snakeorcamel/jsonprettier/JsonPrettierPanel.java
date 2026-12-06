@@ -103,15 +103,17 @@ public class JsonPrettierPanel extends JPanel implements Disposable {
         }
 
         try {
-            String formatted = JsonUtil.prettify(input);
-            WriteCommandAction.runWriteCommandAction(project,
-                    () -> editor.getDocument().setText(formatted));
+            JsonUtil.FormatResult result = JsonUtil.format(input);
+            if (!result.formatted().equals(input)) {
+                WriteCommandAction.writeCommandAction(project)
+                        .withName("Format JSON")
+                        .run(() -> editor.getDocument().setText(result.formatted()));
+            }
             PsiDocumentManager.getInstance(project).commitDocument(editor.getDocument());
             CodeFoldingManager.getInstance(project).updateFoldRegions(editor);
 
-            int arrayCount = JsonUtil.getArrayCount(formatted);
-            if (arrayCount >= 0) {
-                showStatus("Array: " + arrayCount + " items", false);
+            if (result.arrayCount() >= 0) {
+                showStatus("Array: " + result.arrayCount() + " items", false);
             } else {
                 clearStatus();
             }
