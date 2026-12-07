@@ -86,6 +86,46 @@ public class AgentPlatformTest extends BasePlatformTestCase {
         assertEmpty(AgentProfiles.getInstance(getProject()).profiles());
     }
 
+    public void testUpgradingOlderSavedProfilesSeedsAntigravityAndJunieOnce() {
+        var service = new AgentProfiles();
+        var claude = new AgentProfile("Claude", AgentProfile.Kind.Claude, "claude");
+        var codex = new AgentProfile("Codex", AgentProfile.Kind.Codex, "codex --resume");
+        var older = new AgentProfiles.State();
+        older.profiles = new ArrayList<>(List.of(claude, codex));
+        older.defaultId = codex.id;
+        older.configured = true;
+        older.presetsVersion = 0;
+
+        service.loadState(older);
+
+        assertEquals(
+                List.of("claude", "codex --resume", "agy", "junie"),
+                service.profiles().stream().map(p -> p.command).toList());
+        assertEquals(codex.id, service.defaultProfile().id);
+        assertEquals(AgentProfiles.CURRENT_PRESETS_VERSION, service.getState().presetsVersion);
+
+        // User deletes Junie after upgrade; reloading must not re-add it.
+        var withoutJunie = service.profiles().stream()
+                .filter(p -> p.kind != AgentProfile.Kind.Junie)
+                .toList();
+        service.saveProfiles(withoutJunie, codex.id);
+        service.loadState(service.getState());
+        assertEquals(
+                List.of("claude", "codex --resume", "agy"),
+                service.profiles().stream().map(p -> p.command).toList());
+
+        // Custom "agy" profile from an older version is not duplicated.
+        var customAgy = new AgentProfile("My Agy", AgentProfile.Kind.Custom, "agy");
+        var olderWithAgy = new AgentProfiles.State();
+        olderWithAgy.profiles = new ArrayList<>(List.of(claude, customAgy));
+        olderWithAgy.configured = true;
+        olderWithAgy.presetsVersion = 0;
+        service.loadState(olderWithAgy);
+        assertEquals(
+                List.of("claude", "agy", "junie"),
+                service.profiles().stream().map(p -> p.command).toList());
+    }
+
     public void testStartupImportsLegacyProfilesAndConfigurableIsApplicationScoped() {
         var legacy = new LegacyAgentProfiles();
         var previous = new AgentProfiles.State();
