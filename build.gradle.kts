@@ -9,7 +9,7 @@ plugins {
 }
 
 group = "io.snakeOrCamel"
-version = "1.2.6"
+version = "1.2.7"
 
 java {
     toolchain {
@@ -94,6 +94,13 @@ tasks {
     patchPluginXml {
         sinceBuild.set("262.11879.100")
         changeNotes.set("""
+            <h2>1.2.7</h2>
+            <ul>
+                <li>Added Antigravity (<code>agy</code>) and Junie (<code>junie</code>) launch profiles and presets in Agent Terminal settings.</li>
+                <li>Fixed Case Convert shortcuts across platforms (<code>Ctrl+Alt+C</code> on Windows/Linux, <code>Ctrl+Cmd+C</code> on macOS), enabled Dumb Mode support, named Undo commands, and guarded read-only editors and guarded blocks.</li>
+                <li>Improved JSON Prettier with Dumb Mode support, single-pass formatting, New UI and dark-theme tool window icons, error tooltips, and fixed duplicate error prefixes.</li>
+                <li>Moved Agent Terminal settings to application scope, replaced the profile editor with an inline-validated IntelliJ dialog, navigated to Keymap settings in place, and hardened keymap/session lifecycle handling.</li>
+            </ul>
             <h2>1.2.6</h2>
             <ul>
                 <li>Updated the Gradle build tooling.</li>
